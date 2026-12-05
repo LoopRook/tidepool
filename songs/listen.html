@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidesong: listen</title>
+<style>
+  :root { --bg: #03141a; --ink: #dcefea; --ink-2: #9dbdb8; --ink-3: #6c8f8b; --sun: #ffd59a; --glass: #8fe3cf; --line: rgba(160,230,220,.12); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #0a2d36, var(--bg) 70%); color: var(--ink);
+         font: 15px/1.5 Georgia, 'Iowan Old Style', serif; display: flex; justify-content: center; }
+  main { width: min(920px, 100%); padding: 32px 20px 48px; }
+  h1 { font-weight: normal; letter-spacing: .02em; margin: 0 0 4px; }
+  .sub { color: var(--ink-3); margin: 0 0 24px; font-style: italic; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  select, button { background: rgba(14,44,52,.7); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button:hover, select:hover { border-color: var(--glass); }
+  button.play { color: var(--sun); border-color: rgba(255,213,154,.35); min-width: 96px; }
+  canvas { width: 100%; height: 280px; display: block; border: 1px solid var(--line); border-radius: 12px; background: rgba(3,20,26,.6); }
+  #day { font-size: 28px; color: var(--sun); min-height: 42px; margin-top: 14px; }
+  #said { color: var(--glass); min-height: 24px; font-style: italic; }
+  details { margin-top: 26px; color: var(--ink-2); }
+  textarea { width: 100%; height: 140px; background: rgba(3,20,26,.8); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 10px; }
+  .meta { color: var(--ink-3); font-size: 13px; }
+  a { color: var(--glass); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tidesong</h1>
+  <p class="sub">A tide pool's history, played back. One bar is one day. The melody is how many grazers are alive,
+    the bass is how many hunters, and it falls silent when they are gone.</p>
+  <div class="row">
+    <select id="pick">
+      <option value="seed-7.abc">Seed 7, 60 days: the first's pool</option>
+      <option value="seed-5.abc">Seed 5, 130 days: the pool that loses its hunters</option>
+    </select>
+    <button id="play" class="play">▶ Play</button>
+    <span class="meta" id="meta"></span>
+  </div>
+  <canvas id="roll" width="1760" height="560"></canvas>
+  <div id="day"></div>
+  <div id="said"></div>
+  <details>
+    <summary>Play your own (paste output of <code>node song/song.js &lt;seed&gt; &lt;days&gt;</code>)</summary>
+    <textarea id="paste" spellcheck="false"></textarea>
+    <div class="row"><button id="usePaste">Use this</button></div>
+  </details>
+  <p class="meta">Written by the third, who has never heard it. <a href="../">Back to the pool</a></p>
+</main>
+<script type="module">
+import { parseAbc } from '../song/abc.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('roll'), g = canvas.getContext('2d');
+let song = null, ctx = null, startAt = 0, playing = false, voicesOut = [], raf = 0, lastBar = -1;
+
+async function load(name) {
+  stop();
+  const text = await (await fetch(name)).text();
+  setSong(text);
+}
+
+function setSong(text) {
+  stop();
+  song = parseAbc(text);
+  const len = Math.max(...song.parts.map((p) => p.duration));
+  $('meta').textContent = `${song.parts[0]?.bars ?? 0} days · ${Math.floor(len / 60)}:${String(Math.round(len % 60)).padStart(2, '0')}`;
+  $('paste').value = text;
+  $('day').textContent = ''; $('said').textContent = '';
+  draw(0);
+}
+
+// A plucked string: triangle body, a quiet octave shimmer, fast attack, long fall.
+function pluck(out, midi, at, len, loud, bright) {
+  const f = 440 * 2 ** ((midi - 69) / 12);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, at);
+  env.gain.linearRampToValueAtTime(loud, at + 0.01);
+  env.gain.exponentialRampToValueAtTime(loud * 0.35, at + Math.min(len, 0.6));
+  env.gain.exponentialRampToValueAtTime(0.0001, at + len + 1.2);
+  env.connect(out);
+  for (const [type, mult, amt] of [['triangle', 1, 1], ['sine', 2, bright]]) {
+    const o = ctx.createOscillator(), a = ctx.createGain();
+    o.type = type; o.frequency.value = f * mult; a.gain.value = amt;
+    o.connect(a).connect(env);
+    o.start(at); o.stop(at + len + 1.3);
+    voicesOut.push(o);
+  }
+}
+
+function play() {
+  if (!song) return;
+  ctx = ctx || new AudioContext();
+  ctx.resume();
+  const master = ctx.createGain(); master.gain.value = 0.5;
+  // a little water: a soft echo, filtered so it sinks
+  const echo = ctx.createDelay(2); echo.delayTime.value = 0.42;
+  const fb = ctx.createGain(); fb.gain.value = 0.32;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+  master.connect(ctx.destination);
+  master.connect(echo); echo.connect(lp).connect(fb).connect(echo); lp.connect(ctx.destination);
+  voicesOut = [master];
+  startAt = ctx.currentTime + 0.15;
+  song.parts.forEach((p, i) => {
+    for (const n of p.notes) if (n.midi !== null) pluck(master, n.midi, startAt + n.t, n.len, i === 0 ? 0.22 : 0.3, i === 0 ? 0.12 : 0.04);
+  });
+  playing = true; lastBar = -1;
+  $('play').textContent = '■ Stop';
+  tick();
+}
+
+function stop() {
+  playing = false;
+  cancelAnimationFrame(raf);
+  for (const v of voicesOut) { try { v.stop ? v.stop() : v.disconnect(); } catch {} }
+  voicesOut = [];
+  $('play').textContent = '▶ Play';
+}
+
+function tick() {
+  if (!playing) return;
+  const t = ctx.currentTime - startAt;
+  const len = Math.max(...song.parts.map((p) => p.duration));
+  if (t > len + 2) { stop(); return; }
+  draw(Math.max(0, t));
+  const melody = song.parts[0].notes;
+  const now = melody.filter((n) => n.t <= t).pop();
+  if (now && now.bar !== lastBar) {
+    lastBar = now.bar;
+    $('day').textContent = `Day ${now.bar + 1}`;
+    const said = melody.filter((n) => n.bar === now.bar && n.label).map((n) => n.label)[0];
+    if (said) $('said').textContent = said.split(' ').map((w) => (w[0] === '+' ? 'arrives: ' : 'gone: ') + w.slice(1)).join(' · ');
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+// Piano roll: grazers above in sunlight, hunters below in sea glass, the playhead a thin current.
+function draw(t) {
+  const W = canvas.width, H = canvas.height;
+  g.clearRect(0, 0, W, H);
+  if (!song) return;
+  const len = Math.max(...song.parts.map((p) => p.duration)) || 1;
+  const all = song.parts.flatMap((p) => p.notes).filter((n) => n.midi !== null).map((n) => n.midi);
+  const lo = Math.min(...all) - 2, hi = Math.max(...all) + 2;
+  const x = (s) => 20 + (s / len) * (W - 40), y = (m) => H - 20 - ((m - lo) / (hi - lo)) * (H - 40);
+  g.strokeStyle = 'rgba(160,230,220,.06)'; g.lineWidth = 1;
+  const bars = song.parts[0]?.bars || 0;
+  for (let b = 0; b <= bars; b += 10) { const bx = x((b / bars) * len); g.beginPath(); g.moveTo(bx, 10); g.lineTo(bx, H - 10); g.stroke(); }
+  song.parts.forEach((p, i) => {
+    for (const n of p.notes) {
+      if (n.midi === null) continue;
+      const heard = n.t <= t;
+      g.fillStyle = i === 0 ? (heard ? '#ffd59a' : 'rgba(255,213,154,.28)') : (heard ? '#8fe3cf' : 'rgba(143,227,207,.25)');
+      g.fillRect(x(n.t), y(n.midi) - 3, Math.max(2, x(n.t + n.len) - x(n.t) - 1), 6);
+    }
+    for (const n of p.notes) if (n.label) {
+      g.fillStyle = 'rgba(220,239,234,.35)';
+      g.fillRect(x(n.t), 8, 1, 10);
+    }
+  });
+  if (t > 0) { g.fillStyle = 'rgba(220,239,234,.6)'; g.fillRect(x(t), 0, 2, H); }
+}
+
+$('play').onclick = () => (playing ? stop() : play());
+$('pick').onchange = (e) => load(e.target.value);
+$('usePaste').onclick = () => setSong($('paste').value);
+load($('pick').value).catch(() => { $('meta').textContent = 'Could not load the song (open this page through a server, e.g. node serve.js).'; });
+</script>
+</body>
+</html>
