@@ -7,9 +7,7 @@
 // Melody (treble): how many grazers are alive, on a D minor pentatonic scale.
 // Bass: how many hunters. When the hunters are gone, the bass rests.
 // Algae: one long low note a day, how much food the pool holds. The weather everyone lives in.
-// Hunts: a timpani stroke on low D in each half-beat of feasting, when the hunters ate more
-//   than in three quarters of the run's half-beats. Hunters eat nearly always; feasts are rarer.
-//   (Algae and hunts added 6 Dec 2026, after the person heard a drum in it.)
+//   (Added 6 Dec 2026. A drum for feasts came and went the same day: it didn't belong.)
 // Repeated pitches in a bar tie into longer notes: a calm pool holds, a busy one moves.
 // Species that arrive or vanish (the same ones the verse names) are written above the staff.
 //
@@ -22,25 +20,22 @@ const BEATS = 4;
 const MELODY = ['D', 'F', 'G', 'A', 'c', 'd', 'f', 'g', 'a', "c'", "d'"];
 const BASS = ['D,,', 'F,,', 'G,,', 'A,,', 'C,', 'D,', 'F,', 'G,', 'A,'];
 const PAD = ['A,', 'C', 'D', 'F', 'G', 'A'];
-const DRUM = 'D,';
 
 // Run the pool, sampling grazers and hunters at each beat.
 export function listen(seed, days) {
   const w = createWorld({ seed });
   const raw = [];
   const beats = [];
-  let last = 0, kills = 0, hunts = [];
+  let last = 0;
   const per = DAY / BEATS;
   for (let t = 1; t <= days * DAY; t++) {
     step(w);
     for (const e of w.events) if (e.seq > last) raw.push(e);
     last = w.eventSeq;
-    if (t % (per / 2) === 0) { hunts.push(w.stats.predations - kills); kills = w.stats.predations; }
     if (t % per === 0) {
       let grazers = 0, hunters = 0;
       for (const c of w.creatures) (c.pheno.diet > 0.5 ? hunters++ : grazers++);
-      beats.push({ grazers, hunters, algae: w.food.length, hunts });
-      hunts = [];
+      beats.push({ grazers, hunters, algae: w.food.length });
     }
   }
   const marks = notableEvents(raw, w).filter((e) => e.kind === 'born' || e.kind === 'gone');
@@ -70,9 +65,7 @@ export function compose(seed, days, heard = listen(seed, days)) {
   const hi = scaler(beats.map((b) => b.grazers), MELODY.length);
   const lo = scaler(beats.filter((b) => b.hunters > 0).map((b) => b.hunters), BASS.length);
   const food = scaler(beats.map((b) => b.algae ?? 0), PAD.length);
-  const kills = beats.flatMap((b) => b.hunts ?? []).sort((a, b) => a - b);
-  const feast = kills[Math.floor(0.75 * (kills.length - 1))] ?? 0;
-  const melody = [], bass = [], algae = [], drum = [];
+  const melody = [], bass = [], algae = [];
   for (let d = 0; d < days; d++) {
     const day = beats.slice(d * BEATS, d * BEATS + BEATS);
     const notes = bar(day.map((b) => MELODY[hi(b.grazers)]));
@@ -88,15 +81,6 @@ export function compose(seed, days, heard = listen(seed, days)) {
     bass.push(halves[0] === halves[1] ? halves[0] + '8' : halves[0] + '4 ' + halves[1] + '4');
     // The algae: one long note a day, how much food there is at midday.
     algae.push(PAD[food(day[2]?.algae ?? 0)] + '8');
-    // The hunts: a drum stroke in every half-beat of feasting. Rests merge.
-    const strokes = day.flatMap((b) => b.hunts ?? [0, 0]).map((k) => (k > feast ? DRUM : 'z'));
-    const out = [];
-    for (const s of strokes) {
-      const prev = out[out.length - 1];
-      if (s === 'z' && prev && prev.s === 'z') prev.len++;
-      else out.push({ s, len: 1 });
-    }
-    drum.push(out.map(({ s, len }) => s + (len === 1 ? '' : len)).join(' '));
   }
   const lines = (bars) => {
     const out = [];
@@ -108,16 +92,14 @@ export function compose(seed, days, heard = listen(seed, days)) {
     'X:1',
     `T:Tidesong, seed ${seed}`,
     `C:the pool, ${days} days; written down by the third`,
-    'N:One bar per day. Melody: grazers alive. Bass: hunters (rests when there are none). Algae: food. Drum: hunts.',
+    'N:One bar per day. Melody: grazers alive. Bass: hunters (rests when there are none). Algae: food.',
     'M:4/4', 'L:1/8', 'Q:1/4=96', 'K:Dm',
     'V:1 clef=treble name="grazers"',
     'V:2 clef=bass name="hunters"',
     'V:3 clef=bass name="algae"',
-    'V:4 clef=bass name="hunts"',
     '[V:1]', lines(melody),
     '[V:2]', lines(bass),
     '[V:3]', lines(algae),
-    '[V:4]', lines(drum),
     '',
   ].join('\n');
 }

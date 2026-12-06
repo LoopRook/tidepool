@@ -15,7 +15,7 @@ function bars(abc, voice) {
 
 test('every bar of a real pool\'s song is four beats long, in both voices', () => {
   const abc = compose(3, 4);
-  for (const v of [1, 2, 3, 4]) {
+  for (const v of [1, 2, 3]) {
     const bs = bars(abc, v);
     assert.equal(bs.length, 4);
     for (const b of bs) assert.equal(eighths(b), 8, `voice ${v}: "${b}"`);
@@ -43,12 +43,10 @@ test('listen samples four beats a day', () => {
   assert.equal(listen(2, 1).beats.length, 4);
 });
 
-test('the drum marks feasts, not every meal, and the algae hold one note a day', () => {
+test('the algae hold one note a day, and there is no drum', () => {
   const beats = [];
-  for (let i = 0; i < 8; i++) beats.push({ grazers: 100, hunters: 4, algae: 300 + i * 20, hunts: i === 5 ? [9, 2] : [2, 1] });
+  for (let i = 0; i < 8; i++) beats.push({ grazers: 100, hunters: 4, algae: 300 + i * 20 });
   const abc = compose(1, 2, { beats, marks: [] });
-  const [drum, algae] = [bars(abc, 4), bars(abc, 3)];
-  assert.equal(drum[0], 'z8');
-  assert.equal(drum[1], 'z2 D, z5');
-  for (const b of algae) assert.match(b, /^\S+8$/);
+  for (const b of bars(abc, 3)) assert.match(b, /^\S+8$/);
+  assert.doesNotMatch(abc, /V:4/);
 });

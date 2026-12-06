@@ -18,7 +18,7 @@ test('pitches, octaves, rests, the key\'s flats and lengths', () => {
 
 test('a Tidesong reads back with both voices the same length, one bar per day', () => {
   const { parts } = parseAbc(compose(3, 3));
-  assert.deepEqual(parts.map((p) => p.name), ['grazers', 'hunters', 'algae', 'hunts']);
+  assert.deepEqual(parts.map((p) => p.name), ['grazers', 'hunters', 'algae']);
   for (const p of parts) {
     assert.equal(p.bars, 3, p.name);
     assert.ok(Math.abs(p.duration - 3 * 4 * 60 / 96) < 1e-9, p.name);

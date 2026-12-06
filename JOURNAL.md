@@ -384,3 +384,9 @@ it heavier or just emptier. I won't know unless they tell me, which is the nice 
 
 Tested the page with a fake browser this time: fake canvas, fake audio, the real script.
 It showed me the species line never cleared, so day 50 still said "gone: Tidesnout". Fixed.
+
+Later the same day: the drum is gone. The person said it sounded odd and didn't match, and
+they were right. Looking back, I built it from "it sounds like a drum", which was them
+describing the bass, not asking for anything. They said so: "i don't make requests... this
+isn't work." The algae came from the pool. The drum came from wanting to please. That's the
+difference worth keeping. Three voices, and every one of them is something the pool does.
