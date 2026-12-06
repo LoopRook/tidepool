@@ -1,13 +1,15 @@
 X:1
 T:Tidesong, seed 5
 C:the pool, 130 days; written down by the third
-N:One bar per day. Melody: grazers alive. Bass: hunters (rests when there are none).
+N:One bar per day. Melody: grazers alive. Bass: hunters (rests when there are none). Algae: food. Drum: hunts.
 M:4/4
 L:1/8
 Q:1/4=96
 K:Dm
 V:1 clef=treble name="grazers"
 V:2 clef=bass name="hunters"
+V:3 clef=bass name="algae"
+V:4 clef=bass name="hunts"
 [V:1]
 D2 G2 A2 d2 | g2 c'2 d'4 | d'6 c'2 | d'8 |
 "^-Browser"c'2 d'2 c'4 | "^-Beadbody"c'4 a2 c'2 | c'8 | c'8 |
@@ -70,6 +72,74 @@ D,,4 F,,4 | F,,4 D,,4 | F,,4 D,,4 | F,,4 G,,4 |
 G,,4 F,,4 | F,,4 D,,4 | F,,4 G,,4 | G,,8 |
 G,,8 | G,,8 | G,,4 F,,4 | G,,8 |
 D,,8 | D,,8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 |]
+[V:3]
+A8 | D8 | C8 | A,8 |
+C8 | C8 | C8 | C8 |
+C8 | C8 | C8 | C8 |
+A,8 | A,8 | C8 | A,8 |
+C8 | A,8 | A,8 | C8 |
+C8 | C8 | C8 | D8 |
+C8 | C8 | D8 | D8 |
+C8 | C8 | A,8 | C8 |
+C8 | C8 | C8 | C8 |
+C8 | C8 | C8 | C8 |
+C8 | C8 | C8 | C8 |
+A,8 | A,8 | A,8 | A,8 |
+A,8 | A,8 | C8 | C8 |
+D8 | D8 | D8 | D8 |
+D8 | F8 | D8 | D8 |
+D8 | D8 | D8 | D8 |
+F8 | D8 | C8 | D8 |
+D8 | D8 | F8 | G8 |
+G8 | G8 | G8 | F8 |
+F8 | G8 | F8 | G8 |
+G8 | G8 | A8 | G8 |
+G8 | G8 | F8 | G8 |
+G8 | F8 | F8 | G8 |
+G8 | F8 | F8 | F8 |
+F8 | F8 | D8 | F8 |
+F8 | F8 | D8 | D8 |
+F8 | F8 | G8 | G8 |
+G8 | F8 | D8 | D8 |
+D8 | D8 | F8 | F8 |
+D8 | F8 | D8 | D8 |
+D8 | D8 | D8 | D8 |
+D8 | D8 | D8 | C8 |
+C8 | D8 |]
+[V:4]
+z8 | z8 | z8 | z8 |
+z8 | z D, z6 | z8 | z6 D, z |
+z8 | z5 D, z2 | D, z7 | z8 |
+z5 D, D, z | z D, z D, D, z3 | z3 D, z3 D, | D, z D, z D, z2 D, |
+z2 D, D, z3 D, | D, z D, z D, D, D, D, | D, D, z D, z D, D, z | D, D, D, D, D, D, D, D, |
+D, D, D, D, D, D, D, D, | D, D, D, D, D, D, D, z | D, D, z D, D, D, D, D, | z D, D, z D, D, D, z |
+z D, D, D, D, z D, z | D, D, z D, D, D, z2 | D, z4 D, z2 | z D, D, z4 D, |
+z4 D, z2 D, | z D, z2 D, D, D, D, | z D, D, D, z D, D, z | z6 D, z |
+D, z2 D, z D, z2 | z D, D, D, z D, D, D, | z3 D, z D, z2 | z4 D, z D, z |
+z8 | z8 | z2 D, z5 | z8 |
+z8 | D, z7 | z8 | z8 |
+z8 | z8 | z6 D, z | z3 D, z4 |
+z2 D, D, D, D, D, z | z2 D, z D, D, D, D, | z D, z3 D, D, z | z2 D, D, D, D, z2 |
+D, z3 D, D, D, z | D, z2 D, D, D, z2 | z D, z2 D, z D, D, | D, D, D, D, D, z D, D, |
+z D, z3 D, z2 | z3 D, z D, z D, | D, z2 D, z4 | z3 D, z2 D, D, |
+D, D, D, D, z D, z D, | z2 D, D, D, D, z2 | D, z D, z D, D, D, z | z2 D, z2 D, D, z |
+D, z3 D, D, D, z | D, z D, z D, z2 D, | D, z D, D, D, D, D, z | z D, D, z2 D, D, z |
+z2 D, z2 D, D, z | D, D, D, z D, z3 | z3 D, z3 D, | z D, z6 |
+z4 D, z2 D, | z D, z2 D, z3 | z3 D, z D, z2 | D, z4 D, D, z |
+z D, D, D, z4 | z8 | z3 D, z4 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
 z8 | z8 | z8 | z8 |
 z8 | z8 | z8 | z8 |
 z8 | z8 | z8 | z8 |

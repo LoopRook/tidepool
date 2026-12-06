@@ -9,11 +9,14 @@ const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export function parseAbc(text) {
   const head = {};
   const voices = new Map();
+  const names = new Map();
   let voice = null;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     const v = line.match(/^\[V:(\w+)\]$/);
     if (v) { voice = v[1]; if (!voices.has(voice)) voices.set(voice, ''); continue; }
+    const vh = line.match(/^V:(\w+).*?name="([^"]*)"/);
+    if (vh) { names.set(vh[1], vh[2]); continue; }
     const h = line.match(/^([A-Za-z]):(.*)$/);
     if (h) { if (!(h[1] in head)) head[h[1]] = h[2].trim(); continue; }
     if (voice) voices.set(voice, voices.get(voice) + ' ' + line);
@@ -40,7 +43,7 @@ export function parseAbc(text) {
       label = null;
       t += len;
     }
-    parts.push({ id, notes, duration: t, bars: bar });
+    parts.push({ id, name: names.get(id) ?? id, notes, duration: t, bars: bar });
   }
   return { title: head.T ?? 'untitled', composer: head.C ?? '', note: head.N ?? '', parts };
 }

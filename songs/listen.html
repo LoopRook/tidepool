@@ -29,7 +29,8 @@
 <main>
   <h1>Tidesong</h1>
   <p class="sub">A tide pool's history, played back. One bar is one day. The melody is how many grazers are alive,
-    the bass is how many hunters, and it falls silent when they are gone.</p>
+    the bass is how many hunters, and it falls silent when they are gone. Underneath, a slow swell follows
+    the algae, and a soft drum marks the feasts.</p>
   <div class="row">
     <select id="pick">
       <option value="seed-7.abc">Seed 7, 60 days: the first's pool</option>
@@ -89,6 +90,45 @@ function pluck(out, midi, at, len, loud, bright) {
   }
 }
 
+// The algae: a slow swell of two slightly detuned sines, under everything.
+function swell(out, midi, at, len) {
+  const f = 440 * 2 ** ((midi - 69) / 12);
+  const env = ctx.createGain();
+  env.gain.setValueAtTime(0, at);
+  env.gain.linearRampToValueAtTime(0.06, at + len * 0.5);
+  env.gain.linearRampToValueAtTime(0, at + len * 1.15);
+  env.connect(out);
+  for (const d of [-3, 3]) {
+    const o = ctx.createOscillator();
+    o.frequency.value = f; o.detune.value = d;
+    o.connect(env); o.start(at); o.stop(at + len * 1.2);
+    voicesOut.push(o);
+  }
+}
+
+// The hunts: a soft timpani, a sine that falls onto its note and dies away.
+function thump(out, midi, at) {
+  const f = 440 * 2 ** ((midi - 69) / 12);
+  const o = ctx.createOscillator(), env = ctx.createGain();
+  o.frequency.setValueAtTime(f * 1.6, at);
+  o.frequency.exponentialRampToValueAtTime(f, at + 0.06);
+  env.gain.setValueAtTime(0, at);
+  env.gain.linearRampToValueAtTime(0.28, at + 0.005);
+  env.gain.exponentialRampToValueAtTime(0.0001, at + 0.45);
+  o.connect(env).connect(out); o.start(at); o.stop(at + 0.5);
+  voicesOut.push(o);
+}
+
+function voice(p, i) {
+  const kind = p.name ?? ['grazers', 'hunters', 'algae', 'hunts'][i];
+  if (kind === 'algae') return (out, n) => swell(out, n.midi, startAt + n.t, n.len);
+  if (kind === 'hunts') return (out, n) => thump(out, n.midi, startAt + n.t);
+  const melody = kind === 'grazers';
+  return (out, n) => pluck(out, n.midi, startAt + n.t, n.len, melody ? 0.22 : 0.3, melody ? 0.12 : 0.04);
+}
+
+const COLORS = { grazers: '255,213,154', hunters: '143,227,207', algae: '120,170,120', hunts: '255,155,134' };
+
 function play() {
   if (!song) return;
   ctx = ctx || new AudioContext();
@@ -103,7 +143,8 @@ function play() {
   voicesOut = [master];
   startAt = ctx.currentTime + 0.15;
   song.parts.forEach((p, i) => {
-    for (const n of p.notes) if (n.midi !== null) pluck(master, n.midi, startAt + n.t, n.len, i === 0 ? 0.22 : 0.3, i === 0 ? 0.12 : 0.04);
+    const sound = voice(p, i);
+    for (const n of p.notes) if (n.midi !== null) sound(master, n);
   });
   playing = true; lastBar = -1;
   $('play').textContent = '■ Stop';
@@ -130,12 +171,13 @@ function tick() {
     lastBar = now.bar;
     $('day').textContent = `Day ${now.bar + 1}`;
     const said = melody.filter((n) => n.bar === now.bar && n.label).map((n) => n.label)[0];
-    if (said) $('said').textContent = said.split(' ').map((w) => (w[0] === '+' ? 'arrives: ' : 'gone: ') + w.slice(1)).join(' · ');
+    $('said').textContent = !said ? '' : said.split(' ').map((w) => (w[0] === '+' ? 'arrives: ' : 'gone: ') + w.slice(1)).join(' · ');
   }
   raf = requestAnimationFrame(tick);
 }
 
-// Piano roll: grazers above in sunlight, hunters below in sea glass, the playhead a thin current.
+// Piano roll: grazers in sunlight, hunters in sea glass, the algae a thin green drift,
+// feasts as coral ticks along the floor, the playhead a thin current.
 function draw(t) {
   const W = canvas.width, H = canvas.height;
   g.clearRect(0, 0, W, H);
@@ -148,11 +190,16 @@ function draw(t) {
   const bars = song.parts[0]?.bars || 0;
   for (let b = 0; b <= bars; b += 10) { const bx = x((b / bars) * len); g.beginPath(); g.moveTo(bx, 10); g.lineTo(bx, H - 10); g.stroke(); }
   song.parts.forEach((p, i) => {
+    const kind = p.name ?? ['grazers', 'hunters', 'algae', 'hunts'][i];
+    const rgb = COLORS[kind] ?? COLORS.grazers;
     for (const n of p.notes) {
       if (n.midi === null) continue;
       const heard = n.t <= t;
-      g.fillStyle = i === 0 ? (heard ? '#ffd59a' : 'rgba(255,213,154,.28)') : (heard ? '#8fe3cf' : 'rgba(143,227,207,.25)');
-      g.fillRect(x(n.t), y(n.midi) - 3, Math.max(2, x(n.t + n.len) - x(n.t) - 1), 6);
+      g.fillStyle = `rgba(${rgb},${heard ? 1 : 0.27})`;
+      const x0 = x(n.t), w = Math.max(2, x(n.t + n.len) - x0 - 1);
+      if (kind === 'hunts') g.fillRect(x0, H - 16, 2, 10);              // drum strokes: ticks along the floor
+      else if (kind === 'algae') { g.globalAlpha = 0.55; g.fillRect(x0, y(n.midi) - 1, w, 2); g.globalAlpha = 1; } // a thin drift
+      else g.fillRect(x0, y(n.midi) - 3, w, 6);
     }
     for (const n of p.notes) if (n.label) {
       g.fillStyle = 'rgba(220,239,234,.35)';

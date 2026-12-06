@@ -1,13 +1,15 @@
 X:1
 T:Tidesong, seed 7
 C:the pool, 60 days; written down by the third
-N:One bar per day. Melody: grazers alive. Bass: hunters (rests when there are none).
+N:One bar per day. Melody: grazers alive. Bass: hunters (rests when there are none). Algae: food. Drum: hunts.
 M:4/4
 L:1/8
 Q:1/4=96
 K:Dm
 V:1 clef=treble name="grazers"
 V:2 clef=bass name="hunters"
+V:3 clef=bass name="algae"
+V:4 clef=bass name="hunts"
 [V:1]
 D2 G2 d2 c'2 | d'6 c'2 | "^-Tidesnout"c'2 d'6 | d'2 c'6 |
 c'2 d'4 c'2 | "^-Peergill"c'8 | a8 | a2 g2 a2 g2 |
@@ -40,3 +42,35 @@ C,8 | C,4 D,4 | C,8 | C,8 |
 C,8 | C,8 | A,,8 | A,,8 |
 A,,8 | C,8 | C,8 | C,8 |
 C,4 D,4 | D,8 | D,4 F,4 | F,8 |]
+[V:3]
+G8 | D8 | F8 | F8 |
+D8 | D8 | C8 | D8 |
+F8 | D8 | D8 | F8 |
+D8 | D8 | D8 | D8 |
+D8 | D8 | D8 | D8 |
+D8 | D8 | G8 | F8 |
+D8 | D8 | D8 | F8 |
+D8 | D8 | D8 | D8 |
+D8 | D8 | D8 | D8 |
+C8 | D8 | C8 | C8 |
+C8 | C8 | A,8 | C8 |
+C8 | C8 | C8 | C8 |
+A,8 | C8 | C8 | C8 |
+A,8 | C8 | C8 | D8 |
+D8 | D8 | C8 | C8 |]
+[V:4]
+z8 | z8 | z8 | z8 |
+z8 | z8 | z5 D, z2 | D, z D, z3 D, z |
+z D, D, D, z4 | D, z2 D, D, z D, z | z3 D, z2 D, z | D, D, z D, z4 |
+z D, z D, z3 D, | D, z D, z D, D, D, z | D, z7 | z3 D, D, z2 D, |
+z4 D, z2 D, | D, z7 | D, z D, z5 | D, D, z3 D, D, z |
+z3 D, z2 D, D, | z D, z3 D, z D, | D, D, z4 D, z | z8 |
+z8 | z3 D, z3 D, | z4 D, D, D, z | D, D, z D, z3 D, |
+z2 D, z D, z D, z | z4 D, D, z D, | D, D, z D, D, D, z D, | z D, z3 D, z2 |
+z D, z4 D, D, | z D, z6 | z8 | z D, z2 D, z3 |
+z D, z3 D, z2 | D, z2 D, z2 D, D, | z D, D, z3 D, z | z8 |
+z7 D, | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z8 | z8 |
+z8 | z8 | z2 D, z5 | z D, z6 |
+z8 | z7 D, | z4 D, z3 | z8 |]
