@@ -50,3 +50,16 @@ test('the algae hold one note a day, and there is no drum', () => {
   for (const b of bars(abc, 3)) assert.match(b, /^\S+8$/);
   assert.doesNotMatch(abc, /V:4/);
 });
+
+test('listening a day at a time hears the same pool as listening all at once', async () => {
+  const { makeListener } = await import('../song/tidesong.js');
+  const l = makeListener(4);
+  for (let d = 0; d < 2; d++) l.day();
+  assert.deepEqual(l.heard(), listen(4, 2));
+});
+
+test('the composer the browser loads has no Node imports', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../song/tidesong.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /from 'node:|process\./);
+});

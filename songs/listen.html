@@ -16,6 +16,8 @@
   select, button { background: rgba(14,44,52,.7); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
   button:hover, select:hover { border-color: var(--glass); }
   button.play { color: var(--sun); border-color: rgba(255,213,154,.35); min-width: 96px; }
+  input { width: 84px; background: rgba(14,44,52,.7); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
+  .any { color: var(--ink-2); }
   canvas { width: 100%; height: 280px; display: block; border: 1px solid var(--line); border-radius: 12px; background: rgba(3,20,26,.6); }
   #day { font-size: 28px; color: var(--sun); min-height: 42px; margin-top: 14px; }
   #said { color: var(--glass); min-height: 24px; font-style: italic; }
@@ -40,6 +42,13 @@
     <button id="play" class="play">▶ Play</button>
     <span class="meta" id="meta"></span>
   </div>
+  <div class="row any">
+    <span>Or listen to any pool:</span>
+    <label>seed <input id="seed" type="number" min="0" step="1" value="3"></label>
+    <label>for <input id="days" type="number" min="4" max="200" step="1" value="60"> days</label>
+    <button id="compose">Listen</button>
+    <span class="meta" id="progress"></span>
+  </div>
   <canvas id="roll" width="1760" height="560"></canvas>
   <div id="day"></div>
   <div id="said"></div>
@@ -52,6 +61,7 @@
 </main>
 <script type="module">
 import { parseAbc } from '../song/abc.js';
+import { makeListener, compose } from '../song/tidesong.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('roll'), g = canvas.getContext('2d');
@@ -196,9 +206,47 @@ function draw(t) {
 }
 
 $('play').onclick = () => (playing ? stop() : play());
-$('pick').onchange = (e) => load(e.target.value);
+$('pick').onchange = (e) => { composing++; $('compose').disabled = false; $('progress').textContent = ''; load(e.target.value); };
 $('usePaste').onclick = () => setSong($('paste').value);
-load($('pick').value).catch(() => { $('meta').textContent = 'Could not load the song (open this page through a server, e.g. node serve.js).'; });
+
+// Compose a pool's song right here: run that seed's pool a day per frame and write it down.
+// It's the same pool the live page shows for that seed, so "Song" there opens its song here.
+let composing = 0;
+function composeHere(seed, days) {
+  const job = ++composing;
+  stop();
+  $('compose').disabled = true;
+  const listener = makeListener(seed);
+  const t0 = performance.now();
+  const work = () => {
+    if (job !== composing) return;
+    const until = performance.now() + 40;
+    while (listener.days < days && performance.now() < until) listener.day();
+    $('progress').textContent = `listening to seed ${seed}… day ${listener.days} of ${days}`;
+    if (listener.days < days) { setTimeout(work, 0); return; }
+    setSong(compose(seed, days, listener.heard()));
+    $('progress').textContent = `seed ${seed}, composed in ${((performance.now() - t0) / 1000).toFixed(0)} s. Press play.`;
+    $('compose').disabled = false;
+  };
+  work();
+}
+function composeFromInputs() {
+  const seed = Math.max(0, Math.floor(Number($('seed').value) || 0));
+  const days = Math.min(200, Math.max(4, Math.floor(Number($('days').value) || 60)));
+  history.replaceState(null, '', `#seed=${seed}&days=${days}`);
+  composeHere(seed, days);
+}
+$('compose').onclick = composeFromInputs;
+
+const asked = /seed=(\d+)/.exec(location.hash);
+if (asked) {
+  $('seed').value = asked[1];
+  const d = /days=(\d+)/.exec(location.hash);
+  if (d) $('days').value = d[1];
+  composeFromInputs();
+} else {
+  load($('pick').value).catch(() => { $('meta').textContent = 'Could not load the song (open this page through a server, e.g. node serve.js).'; });
+}
 </script>
 </body>
 </html>

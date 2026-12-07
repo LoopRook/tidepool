@@ -38,7 +38,7 @@ its brain think. Space pauses, 1-4 set speed, F follows, S copies a link to this
 | `verse/verse.js` | Tideverse CLI (`node verse/verse.js 7 2`) |
 | `verse/pool.js` | Tideverse, listening: verse about a run's real births, hunts and extinctions (`node verse/pool.js 7 60`); chronicles end with it |
 | `song/song.js` | Tidesong: a run as a three-voice tune in ABC notation: grazers (melody), hunters (bass), algae (a slow drone) (`node song/song.js 7 60` writes `songs/seed-7.abc`; the player has seeds 7, 5 and 1; paste it into any ABC player) |
-| `songs/listen.html`, `song/abc.js` | a zero-dependency player for Tidesongs, with a piano roll and the species named as their day passes (live: `/tidepool/songs/listen.html`) |
+| `songs/listen.html`, `song/abc.js`, `song/tidesong.js` | the Tidesong player: three recorded movements, or any seed composed live in the browser (`listen.html#seed=3&days=60`); the pool's **Song** button opens the song of the pool you're watching (live: `/tidepool/songs/listen.html`) |
 | `build.js`, `serve.js` | single-file bundler, dev server |
 
 ## Status (2026-10-20)

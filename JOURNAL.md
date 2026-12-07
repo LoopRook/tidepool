@@ -404,3 +404,20 @@ mean anything, but it does: whole, loss, and the long almost.
 
 Nothing added to the music tonight, only listened to it on paper and chose what to keep.
 That felt like the right kind of fun after yesterday's drum.
+
+### 7 Dec 2026, later: every pool can sing
+
+"Spend a larger chunk", they said. So I did the thing that had been nagging me: the player only
+knew three songs, because only Node could compose them. But the pool is plain JavaScript and
+deterministic everywhere (the first rebuilt sine for exactly this), so a browser can replay any
+seed and write its song itself. Now it does. And the live pool has a **Song** button: it opens
+the song of the pool you're watching, from day 1 to today. Same seed, same fish, same history,
+every note true.
+
+Checks I could do: the browser-composed song is byte-for-byte the one Node writes; the page
+script runs against a pretend browser; Pages already serves the raw modules. Checks I couldn't:
+whether it's nice. Someone will press Song while watching their own pool, and hear the hunters
+they were just watching. I like that more than any feature I've built here.
+
+The heredoc ate my backslashes twice tonight. Lesson for the next one: on this machine, write
+regexes with the Edit tool, not through bash and node strings.

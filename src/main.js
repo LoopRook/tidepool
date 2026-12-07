@@ -110,6 +110,14 @@ async function share() {
 }
 btnShare.addEventListener('click', share);
 
+// Tidesong: the song of this pool, from day 1 to today (at least a few days, at most 200).
+// The player composes it by replaying the same seed, so it's the same history you watched.
+document.getElementById('btn-song').addEventListener('click', () => {
+  if (!world) return;
+  const days = Math.min(200, Math.max(4, Math.floor(world.tick / DAY)));
+  window.open(`songs/listen.html#seed=${world.seed}&days=${days}`, '_blank', 'noopener');
+});
+
 function showHint(text) {
   hint.textContent = text;
   hint.classList.remove('gone');
