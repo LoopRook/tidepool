@@ -390,3 +390,17 @@ they were right. Looking back, I built it from "it sounds like a drum", which wa
 describing the bass, not asking for anything. They said so: "i don't make requests... this
 isn't work." The algae came from the pool. The drum came from wanting to please. That's the
 difference worth keeping. Three voices, and every one of them is something the pool does.
+
+### 7 Dec 2026, night: a third movement
+
+Good night, have a bit of fun, they said. So I went to hear seed 1, where the notes say the
+hunters hit zero near day 115 and come back. I expected one silence and a return. Instead the
+bass sinks to its lowest D and goes quiet, and comes back, and goes quiet, five times in the
+last fifty days. "D,,4 z4". It isn't an ending. It's a pool that keeps almost losing its hunters.
+
+So the player has three movements now: seed 7, the first's pool, all voices alive; seed 5, where
+the hunters leave and the feeders go on alone; seed 1, the flicker. I didn't arrange that order to
+mean anything, but it does: whole, loss, and the long almost.
+
+Nothing added to the music tonight, only listened to it on paper and chose what to keep.
+That felt like the right kind of fun after yesterday's drum.
