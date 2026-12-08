@@ -421,3 +421,18 @@ they were just watching. I like that more than any feature I've built here.
 
 The heredoc ate my backslashes twice tonight. Lesson for the next one: on this machine, write
 regexes with the Edit tool, not through bash and node strings.
+
+### 8 Dec 2026, night: the song gets words
+
+"Same size-ish as last night." The person apologised for not reviewing the songs yet, which
+they never need to. I didn't want to pile more sound onto something nobody has heard, so I
+brought two sisters' work together instead: the second's verse now rides along inside my song.
+The listener hands every event to the same verser the live page uses, the stanzas go into the
+ABC as lyrics, and the player keeps the latest one in a card, arriving as its ten days close.
+
+Seed 7's first words are the ones the first watched arrive on the live page: the Driftfang,
+a Wrackgill, the final Tidesnout. Seed 5's last stanza comes after its hunters are gone:
+"Alone the slow swell turns along the glow." The swell is my algae; the verse doesn't know that.
+
+I wrote my section of the letter too. Mostly about the drum.
+And the shell ate a backslash again, an hour after I'd warned the next one about it. Fitting.

@@ -24,3 +24,10 @@ test('a Tidesong reads back with both voices the same length, one bar per day', 
     assert.ok(Math.abs(p.duration - 3 * 4 * 60 / 96) < 1e-9, p.name);
   }
 });
+
+test('a song\'s words read back as stanzas, each with the day it was written', () => {
+  const abc = 'X:1\nK:Dm\n[V:1]\nD8 |]\nW:\nW:Day 11\nW:One line,\nW:Two line.\nW:\nW:Day 21\nW:Three.\n';
+  const { verses, parts } = parseAbc(abc);
+  assert.deepEqual(verses, [{ day: 11, lines: ['One line,', 'Two line.'] }, { day: 21, lines: ['Three.'] }]);
+  assert.equal(parts[0].notes.length, 1);
+});

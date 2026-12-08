@@ -10,6 +10,7 @@ export function parseAbc(text) {
   const head = {};
   const voices = new Map();
   const names = new Map();
+  const verses = [];
   let voice = null;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
@@ -17,7 +18,15 @@ export function parseAbc(text) {
     if (v) { voice = v[1]; if (!voices.has(voice)) voices.set(voice, ''); continue; }
     const vh = line.match(/^V:(\w+).*?name="([^"]*)"/);
     if (vh) { names.set(vh[1], vh[2]); continue; }
-    const h = line.match(/^([A-Za-z]):(.*)$/);
+    // Words. Tidesong starts each stanza with "W:Day n", the day it was written.
+    const w = line.match(/^W:(.*)$/);
+    if (w) {
+      const day = w[1].trim().match(/^Day (\d+)$/);
+      if (day) verses.push({ day: Number(day[1]), lines: [] });
+      else if (w[1].trim() && verses.length) verses[verses.length - 1].lines.push(w[1].trim());
+      continue;
+    }
+    const h =line.match(/^([A-Za-z]):(.*)$/);
     if (h) { if (!(h[1] in head)) head[h[1]] = h[2].trim(); continue; }
     if (voice) voices.set(voice, voices.get(voice) + ' ' + line);
   }
@@ -45,7 +54,7 @@ export function parseAbc(text) {
     }
     parts.push({ id, name: names.get(id) ?? id, notes, duration: t, bars: bar });
   }
-  return { title: head.T ?? 'untitled', composer: head.C ?? '', note: head.N ?? '', parts };
+  return { title: head.T ?? 'untitled', composer: head.C ?? '', note: head.N ?? '', parts, verses };
 }
 
 function fraction(s) {

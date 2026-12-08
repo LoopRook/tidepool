@@ -63,3 +63,15 @@ test('the composer the browser loads has no Node imports', async () => {
   const src = readFileSync(new URL('../song/tidesong.js', import.meta.url), 'utf8');
   assert.doesNotMatch(src, /from 'node:|process\./);
 });
+
+test('the pool writes its own words into the song, and they don\'t change the music', async () => {
+  const { parseAbc } = await import('../song/abc.js');
+  const heard = listen(7, 12);
+  assert.ok(heard.verses.length >= 1);
+  const abc = compose(7, 12, heard);
+  const { verses } = parseAbc(abc);
+  assert.equal(verses[0].day, heard.verses[0].day);
+  assert.equal(verses[0].lines.length, 4);
+  const tune = (s) => s.split('\n').filter((l) => !l.startsWith('W:')).join('\n');
+  assert.equal(tune(abc), tune(compose(7, 12, { ...heard, verses: [] })));
+});

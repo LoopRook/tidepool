@@ -12,7 +12,7 @@
 //
 // Written by the third, 19 Nov 2026, who can't hear it. The person can.
 import { createWorld, step, DAY } from '../src/world.js';
-import { notableEvents } from '../src/poolverse.js';
+import { notableEvents, makeVerser } from '../src/poolverse.js';
 
 const BEATS = 4;
 const MELODY = ['D', 'F', 'G', 'A', 'c', 'd', 'f', 'g', 'a', "c'", "d'"];
@@ -24,7 +24,11 @@ const PAD = ['A,', 'C', 'D', 'F', 'G', 'A'];
 // createWorld({ seed }) is exactly what the live page does, so this is the same pool.
 export function makeListener(seed) {
   const w = createWorld({ seed });
-  const raw = [], beats = [];
+  const raw = [], beats = [], verses = [];
+  // The second's Tideverse, listening alongside: a stanza each time ten days close, on its own
+  // random stream, so it never touches the pool. The page feeds it once per frame and this
+  // once per step, so at high speed the page's stanzas can differ a little from these.
+  const verser = makeVerser(seed);
   const per = DAY / BEATS;
   let last = 0, days = 0;
   return {
@@ -32,7 +36,12 @@ export function makeListener(seed) {
     day() {
       for (let i = 0; i < DAY; i++) {
         step(w);
-        for (const e of w.events) if (e.seq > last) raw.push(e);
+        for (const e of w.events) {
+          if (e.seq <= last) continue;
+          raw.push(e);
+          const text = verser.handle(e, w);
+          if (text) verses.push({ day: Math.floor(w.tick / DAY) + 1, text });
+        }
         last = w.eventSeq;
         if (w.tick % per === 0) {
           let grazers = 0, hunters = 0;
@@ -44,7 +53,7 @@ export function makeListener(seed) {
     },
     heard() {
       const marks = notableEvents(raw, w).filter((e) => e.kind === 'born' || e.kind === 'gone');
-      return { beats, marks };
+      return { beats, marks, verses };
     },
   };
 }
@@ -113,6 +122,8 @@ export function compose(seed, days, heard = listen(seed, days)) {
     '[V:1]', lines(melody),
     '[V:2]', lines(bass),
     '[V:3]', lines(algae),
+    // Words: the pool's own verse, as ABC lyrics. "Day n" says when each stanza was written.
+    ...(heard.verses ?? []).flatMap((v) => ['W:', `W:Day ${v.day}`, ...v.text.split('\n').map((l) => 'W:' + l)]),
     '',
   ].join('\n');
 }

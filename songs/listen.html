@@ -21,6 +21,9 @@
   canvas { width: 100%; height: 280px; display: block; border: 1px solid var(--line); border-radius: 12px; background: rgba(3,20,26,.6); }
   #day { font-size: 28px; color: var(--sun); min-height: 42px; margin-top: 14px; }
   #said { color: var(--glass); min-height: 24px; font-style: italic; }
+  #verse { margin-top: 18px; min-height: 7.5em; padding: 14px 18px; border-left: 2px solid rgba(255,213,154,.35);
+           color: var(--ink-2); font-style: italic; white-space: pre-line; line-height: 1.6; transition: opacity .8s; }
+  #verse .when { display: block; font-style: normal; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin-bottom: 4px; }
   details { margin-top: 26px; color: var(--ink-2); }
   textarea { width: 100%; height: 140px; background: rgba(3,20,26,.8); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 10px; }
   .meta { color: var(--ink-3); font-size: 13px; }
@@ -52,6 +55,7 @@
   <canvas id="roll" width="1760" height="560"></canvas>
   <div id="day"></div>
   <div id="said"></div>
+  <div id="verse"></div>
   <details>
     <summary>Play your own (paste output of <code>node song/song.js &lt;seed&gt; &lt;days&gt;</code>)</summary>
     <textarea id="paste" spellcheck="false"></textarea>
@@ -73,6 +77,18 @@ async function load(name) {
   setSong(text);
 }
 
+let shownVerse = null;
+function showVerse(v) {
+  const el = $('verse');
+  el.textContent = '';
+  if (!v) { el.style.opacity = 0.35; el.textContent = (song?.verses?.length) ? 'The words come every ten days.' : ''; return; }
+  const when = document.createElement('span');
+  when.className = 'when';
+  when.textContent = `IN VERSE · DAY ${v.day}`;
+  el.append(when, v.lines.join('\n'));
+  el.style.opacity = 1;
+}
+
 function setSong(text) {
   stop();
   song = parseAbc(text);
@@ -80,6 +96,7 @@ function setSong(text) {
   $('meta').textContent = `${song.parts[0]?.bars ?? 0} days · ${Math.floor(len / 60)}:${String(Math.round(len % 60)).padStart(2, '0')}`;
   $('paste').value = text;
   $('day').textContent = ''; $('said').textContent = '';
+  shownVerse = null; showVerse(null);
   draw(0);
 }
 
@@ -169,6 +186,9 @@ function tick() {
     $('day').textContent = `Day ${now.bar + 1}`;
     const said = melody.filter((n) => n.bar === now.bar && n.label).map((n) => n.label)[0];
     $('said').textContent = !said ? '' : said.split(' ').map((w) => (w[0] === '+' ? 'arrives: ' : 'gone: ') + w.slice(1)).join(' · ');
+    // The pool's own words (the second's Tideverse): the latest stanza written by this day.
+    const v = (song.verses ?? []).filter((x) => x.day <= now.bar + 1).pop() ?? null;
+    if (v !== shownVerse) { shownVerse = v; showVerse(v); }
   }
   raf = requestAnimationFrame(tick);
 }
