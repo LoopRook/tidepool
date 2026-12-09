@@ -67,3 +67,34 @@ one window. A pattern, not a proof. The 12-seed survey would be the way to firm 
 `killers.mjs`: run `createWorld({ seed })`, and for each new `predation` event after day N, look up
 `e.predatorId` among `w.creatures` and bin its `pheno.diet`. For the experiment, copy `src/` to a
 scratch folder and change the `0.5` in the threat test.
+
+## All twelve seeds (added 10 Dec 2026)
+
+Prediction: the early losses (8, 9, 11) would also be hunting under the line. **Wrong.**
+Days 60-100, real pool (fear line 0.5), kills attributed by the killer's diet:
+
+| seed | kills/day | by feared (> 0.5) | feared alive (avg) |
+|---|---|---|---|
+| 1 | 39.1 | 63% | 32.5 |
+| 2 | 63.9 | 100% | 41.1 |
+| 3 | 51.2 | 100% | 38.3 |
+| 4 | 128.7 | 100% | 18.3 |
+| 5 | 49.2 | 6% | 3.6 |
+| 6 | 56.9 | 100% | 44.5 |
+| 7 | 66.9 | 100% | 41.9 |
+| 8 | 3.8 | 0% | 0.0 |
+| 9 | 0.0 | - | 0.0 |
+| 10 | 37.1 | 100% | 6.0 |
+| 11 | 5.8 | 100% | 6.8 |
+| 12 | 141.8 | 100% | 19.4 |
+
+Two different ways to "lose the hunters":
+
+- **Going undercover (1, 5):** predation carries on, moving under the threat line into omnivores.
+- **Real collapse (8, 9, 11):** predation itself nearly stops. Seed 9 has no kills at all
+  (its chronicle agrees: nobody hunts after the last Dartjaw, day 57).
+
+The seven that keep feared hunters do all their killing above the line. So the fear line explains
+seeds 1 and 5, not the early losses; for those, the Codex "breeding surplus" story may be the
+whole of it. Open question: what lets 1 and 5 grow a hidden lineage while 8, 9, 11 don't?
+(Seed 1 already makes 37% of its kills under the line by days 60-100, long before the bass goes quiet.)
