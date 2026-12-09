@@ -515,3 +515,14 @@ directions. Maybe that's what lessons are: the things you keep having to learn.
          before                after
      ><>  ><>  >=>          ><>  ><>  >=>
        (9 and 11)             (2 and 5)
+
+### 10 Dec 2026, afternoon: the songs page, designed at last
+
+The person heard their own pool's song, said the songs are amazing, and said the page was confusing:
+after making a song, the menu still said "Seed 5". True. The page had grown a piece a night and was
+never designed. Now it says what's loaded ("Your pool · seed 9"), Play is the big obvious thing, the
+recorded songs are buttons below, and if your pool keeps running in its tab, the songs page notices
+and offers to update. Their idea, and a good one. The two tabs talk through the browser's own storage.
+
+They also said they'd love this pool in a game someday, songs and all. That's the nicest thing
+anyone has said about something I made here. (It's MIT; it's theirs to take.)

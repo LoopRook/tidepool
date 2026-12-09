@@ -24,7 +24,20 @@
   #verse { margin-top: 18px; min-height: 7.5em; padding: 14px 18px; border-left: 2px solid rgba(255,213,154,.35);
            color: var(--ink-2); font-style: italic; white-space: pre-line; line-height: 1.6; transition: opacity .8s; }
   #verse .when { display: block; font-style: normal; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin-bottom: 4px; }
-  details { margin-top: 26px; color: var(--ink-2); }
+  details { margin-top: 14px; color: var(--ink-2); }
+  .now { display: flex; gap: 18px; align-items: center; padding: 16px 18px; margin-bottom: 12px;
+         border: 1px solid var(--line); border-radius: 12px; background: rgba(14,44,52,.45); }
+  .now .play { font-size: 18px; padding: 12px 20px; min-width: 120px; }
+  .now .play:disabled { opacity: .45; cursor: progress; }
+  .now .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+  .now-title { font-size: 20px; color: var(--ink); }
+  .update { margin: -4px 0 12px; padding: 10px 16px; border-radius: 10px; color: var(--sun);
+            background: rgba(255,213,154,.07); border: 1px solid rgba(255,213,154,.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .update[hidden] { display: none; }
+  .choose { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .choose h2 { font-weight: normal; font-size: 17px; margin: 0 0 12px; color: var(--ink-2); }
+  .chip span { color: var(--ink-3); font-style: italic; margin-left: 4px; }
+  .chip.on { border-color: var(--sun); color: var(--sun); }
   textarea { width: 100%; height: 140px; background: rgba(3,20,26,.8); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 10px; }
   .meta { color: var(--ink-3); font-size: 13px; }
   a { color: var(--glass); }
@@ -36,31 +49,43 @@
   <p class="sub">A tide pool's history, played back. One bar is one day. The melody is how many grazers are alive,
     the bass is how many hunters the others fear, and it falls silent when they are gone. Underneath, a slow swell follows
     the algae, the food everyone lives on.</p>
-  <div class="row">
-    <select id="pick">
-      <option value="seed-7.abc">Seed 7, 60 days: the first's pool</option>
-      <option value="seed-5.abc">Seed 5, 130 days: the pool that loses its hunters</option>
-      <option value="seed-1.abc">Seed 1, 160 days: the pool that keeps almost losing them</option>
-    </select>
-    <button id="play" class="play">▶ Play</button>
-    <span class="meta" id="meta"></span>
-  </div>
-  <div class="row any">
-    <span>Or listen to any pool:</span>
-    <label>seed <input id="seed" type="number" min="0" step="1" value="3"></label>
-    <label>for <input id="days" type="number" min="4" max="200" step="1" value="60"> days</label>
-    <button id="compose">Listen</button>
-    <span class="meta" id="progress"></span>
+  <section class="now" aria-live="polite">
+    <button id="play" class="play" disabled>▶ Play</button>
+    <div class="now-text">
+      <div class="label">Now loaded</div>
+      <div id="nowTitle" class="now-title">…</div>
+      <div id="nowSub" class="meta"></div>
+    </div>
+  </section>
+  <div id="update" class="update" hidden>
+    <span id="updateText"></span>
+    <button id="doUpdate">Update the song</button>
   </div>
   <canvas id="roll" width="1760" height="560"></canvas>
   <div id="day"></div>
   <div id="said"></div>
   <div id="verse"></div>
-  <details>
-    <summary>Play your own (paste output of <code>node song/song.js &lt;seed&gt; &lt;days&gt;</code>)</summary>
-    <textarea id="paste" spellcheck="false"></textarea>
-    <div class="row"><button id="usePaste">Use this</button></div>
-  </details>
+
+  <section class="choose">
+    <h2>Other songs</h2>
+    <div class="row" id="recorded">
+      <button class="chip" data-file="seed-7.abc" data-title="Seed 7 · the first's pool">Seed 7 <span>the first's pool</span></button>
+      <button class="chip" data-file="seed-5.abc" data-title="Seed 5 · the pool that loses its hunters">Seed 5 <span>loses its hunters</span></button>
+      <button class="chip" data-file="seed-1.abc" data-title="Seed 1 · the pool that keeps almost losing them">Seed 1 <span>keeps almost losing them</span></button>
+    </div>
+    <div class="row any">
+      <span>Any pool:</span>
+      <label>seed <input id="seed" type="number" min="0" step="1" value="3"></label>
+      <label>for <input id="days" type="number" min="4" max="200" step="1" value="60"> days</label>
+      <button id="compose">Compose</button>
+    </div>
+    <p class="meta">Or press <b>Song</b> on <a href="../">the pool</a> to hear the pool you're watching, up to today.</p>
+    <details>
+      <summary>Paste a song (output of <code>node song/song.js &lt;seed&gt; &lt;days&gt;</code>)</summary>
+      <textarea id="paste" spellcheck="false"></textarea>
+      <div class="row"><button id="usePaste">Load it</button></div>
+    </details>
+  </section>
   <p class="meta">Written by the third, who has never heard it. <a href="../">Back to the pool</a></p>
 </main>
 <script type="module">
@@ -71,10 +96,36 @@ const $ = (id) => document.getElementById(id);
 const canvas = $('roll'), g = canvas.getContext('2d');
 let song = null, ctx = null, startAt = 0, playing = false, voicesOut = [], raf = 0, lastBar = -1;
 
-async function load(name) {
+// What's loaded, in words: { kind: 'recorded' | 'pool' | 'composed' | 'pasted', title, seed, days }.
+let current = null;
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+function describe() {
+  const len = Math.max(...song.parts.map((p) => p.duration));
+  const days = song.parts[0]?.bars ?? 0;
+  $('nowTitle').textContent = current.title;
+  $('nowSub').textContent = {
+    recorded: `Recorded · ${days} days · ${clock(len)}`,
+    pool: `Days 1–${days}, as far as your pool had got · ${clock(len)}`,
+    composed: `Days 1–${days} · composed just now · ${clock(len)}`,
+    pasted: `Pasted · ${days} days · ${clock(len)}`,
+  }[current.kind];
+  for (const c of document.querySelectorAll('.chip')) c.classList.toggle('on', current.kind === 'recorded' && c.dataset.title === current.title);
+  $('play').disabled = false;
+  checkUpdate();
+}
+
+async function load(file, title) {
+  composing++; // cancel any song still being composed
   stop();
-  const text = await (await fetch(name)).text();
-  setSong(text);
+  try {
+    const text = await (await fetch(file)).text();
+    current = { kind: 'recorded', title };
+    setSong(text);
+  } catch {
+    $('nowTitle').textContent = 'Could not load the song';
+    $('nowSub').textContent = 'Open this page through a server (node serve.js) or the live site.';
+  }
 }
 
 let shownVerse = null;
@@ -92,9 +143,8 @@ function showVerse(v) {
 function setSong(text) {
   stop();
   song = parseAbc(text);
-  const len = Math.max(...song.parts.map((p) => p.duration));
-  $('meta').textContent = `${song.parts[0]?.bars ?? 0} days · ${Math.floor(len / 60)}:${String(Math.round(len % 60)).padStart(2, '0')}`;
   $('paste').value = text;
+  describe();
   $('day').textContent = ''; $('said').textContent = '';
   shownVerse = null; showVerse(null);
   draw(0);
@@ -226,46 +276,63 @@ function draw(t) {
 }
 
 $('play').onclick = () => (playing ? stop() : play());
-$('pick').onchange = (e) => { composing++; $('compose').disabled = false; $('progress').textContent = ''; load(e.target.value); };
-$('usePaste').onclick = () => setSong($('paste').value);
+for (const c of document.querySelectorAll('.chip')) c.onclick = () => { history.replaceState(null, '', location.pathname); load(c.dataset.file, c.dataset.title); };
+$('usePaste').onclick = () => { composing++; current = { kind: 'pasted', title: 'A pasted song' }; setSong($('paste').value); };
 
 // Compose a pool's song right here: run that seed's pool a day per frame and write it down.
 // It's the same pool the live page shows for that seed, so "Song" there opens its song here.
 let composing = 0;
-function composeHere(seed, days) {
+function composeHere(seed, days, kind) {
   const job = ++composing;
   stop();
-  $('compose').disabled = true;
+  current = { kind, seed, days, title: kind === 'pool' ? `Your pool · seed ${seed}` : `Seed ${seed}` };
+  history.replaceState(null, '', `#seed=${seed}&days=${days}${kind === 'pool' ? '&from=pool' : ''}`);
+  $('play').disabled = true;
+  $('update').hidden = true;
+  $('nowTitle').textContent = current.title;
   const listener = makeListener(seed);
-  const t0 = performance.now();
   const work = () => {
     if (job !== composing) return;
     const until = performance.now() + 40;
     while (listener.days < days && performance.now() < until) listener.day();
-    $('progress').textContent = `listening to seed ${seed}… day ${listener.days} of ${days}`;
+    $('nowSub').textContent = `Listening to the pool… day ${listener.days} of ${days}`;
     if (listener.days < days) { setTimeout(work, 0); return; }
     setSong(compose(seed, days, listener.heard()));
-    $('progress').textContent = `seed ${seed}, composed in ${((performance.now() - t0) / 1000).toFixed(0)} s. Press play.`;
-    $('compose').disabled = false;
+    $('play').focus();
   };
   work();
 }
-function composeFromInputs() {
+$('compose').onclick = () => {
   const seed = Math.max(0, Math.floor(Number($('seed').value) || 0));
   const days = Math.min(200, Math.max(4, Math.floor(Number($('days').value) || 60)));
-  history.replaceState(null, '', `#seed=${seed}&days=${days}`);
-  composeHere(seed, days);
+  composeHere(seed, days, 'composed');
+};
+
+// Keeping up with the pool: the live page notes its seed and day in this browser's storage
+// ('tidepool.now'). If that pool has moved on since its song was made, offer to update it.
+const MAX_DAYS = 200;
+function poolNow() {
+  try { return JSON.parse(localStorage.getItem('tidepool.now') || 'null'); } catch { return null; }
 }
-$('compose').onclick = composeFromInputs;
+function checkUpdate() {
+  const now = poolNow();
+  const later = current?.kind === 'pool' && now && now.seed === current.seed && Math.min(now.day, MAX_DAYS) > current.days;
+  $('update').hidden = !later;
+  if (later) $('updateText').textContent = `Your pool has reached day ${now.day} since this song was made.`;
+}
+$('doUpdate').onclick = () => { const now = poolNow(); if (now) composeHere(now.seed, Math.min(now.day, MAX_DAYS), 'pool'); };
+window.addEventListener('storage', (e) => { if (e.key === 'tidepool.now') checkUpdate(); });
+window.addEventListener('focus', checkUpdate);
 
 const asked = /seed=(\d+)/.exec(location.hash);
 if (asked) {
-  $('seed').value = asked[1];
   const d = /days=(\d+)/.exec(location.hash);
-  if (d) $('days').value = d[1];
-  composeFromInputs();
+  const seed = Number(asked[1]), days = Math.min(MAX_DAYS, Math.max(4, d ? Number(d[1]) : 60));
+  $('seed').value = seed; $('days').value = days;
+  composeHere(seed, days, /from=pool/.test(location.hash) ? 'pool' : 'composed');
 } else {
-  load($('pick').value).catch(() => { $('meta').textContent = 'Could not load the song (open this page through a server, e.g. node serve.js).'; });
+  const first = document.querySelector('.chip');
+  load(first.dataset.file, first.dataset.title);
 }
 </script>
 </body>

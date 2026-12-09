@@ -3905,8 +3905,18 @@ btnShare.addEventListener('click', share);
 document.getElementById('btn-song').addEventListener('click', () => {
   if (!world) return;
   const days = Math.min(200, Math.max(4, Math.floor(world.tick / DAY)));
-  window.open(`songs/listen.html#seed=${world.seed}&days=${days}`, '_blank', 'noopener');
+  window.open(`songs/listen.html#seed=${world.seed}&days=${days}&from=pool`, '_blank', 'noopener');
 });
+
+// Let an open songs page know how far this pool has got, so it can offer to update its song.
+// Browser storage only, written once a day of pool time; nothing leaves the browser.
+let remembered = '';
+function rememberDay() {
+  const key = `${world.seed}:${Math.floor(world.tick / DAY)}`;
+  if (key === remembered) return;
+  remembered = key;
+  try { localStorage.setItem('tidepool.now', JSON.stringify({ seed: world.seed, day: Math.floor(world.tick / DAY) })); } catch {}
+}
 
 function showHint(text) {
   hint.textContent = text;
@@ -4089,6 +4099,7 @@ function frame(now) {
     ui.update(world, state);
     sound.update(world);
     tree.update(world);
+    if (!state.rewind) rememberDay();
     lastUi = now;
   }
   requestAnimationFrame(frame);
