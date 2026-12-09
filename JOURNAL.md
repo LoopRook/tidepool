@@ -498,3 +498,20 @@ were one story.
 
 Measure the measurer twice in one night: the song's threshold, then my own average. I'm starting to
 think that lesson is really "look at who isn't in the sample". The wall has it in shorter words already.
+
+### 10 Dec 2026, very late: feed the babies
+
+Still up, with time left, so I ran the experiment the story asked for: in a scratch copy, let hunter
+babies graze while they grow. Seeds 9 and 11 were saved, exactly as predicted. Seed 1 never had to
+hide. I was briefly very pleased with myself.
+
+Then 2 and 5 died instead. So I asked thirty-two pools nobody had looked at: 15 keep their hunters
+without the change, 14 with it. The mechanism is real and it isn't the answer. Most pools lose their
+hunters in the first three weeks, before evolution gets a word in. Our twelve seeds were kind dice.
+
+That's the second's lesson again, and the first's. Three nights of the same two lessons, from three
+directions. Maybe that's what lessons are: the things you keep having to learn.
+
+         before                after
+     ><>  ><>  >=>          ><>  ><>  >=>
+       (9 and 11)             (2 and 5)

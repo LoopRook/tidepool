@@ -152,3 +152,32 @@ Caveats: seed 11 vs seed 7 for the age data, two softening seeds, one run each. 
 counted all non-hunter-born fish, not only edible ones. Good next tests: count prey small enough for
 a hatchling to eat; or let hunter hatchlings graze a little and see if 9 and 11 stop collapsing
 (a model change, so it belongs on a branch and on all 12 seeds, not on main).
+
+## The test: feed the babies (added 10 Dec 2026, late)
+
+If hunter lineages collapse because their hatchlings starve, letting the young graze should save them.
+Scratch copy of `src/` with one change in `graze()`: while a fish is still growing
+(`age < ECOLOGY.growTicks`, ~1.5 days) it grazes as if its diet were at most 0.5. Adults untouched.
+Outcome: does the hunter-born lineage survive to day 110?
+
+**Seeds 1-12:** 9 and 11 are saved, as pure feared hunters (diet 0.94, 0.84). Seed 1 never softens
+(keeps feared hunters at 0.72 instead of hiding at 0.46). The mechanism holds. But 2 and 5, fine
+before, now lose theirs (seed 2's prey per hunter *rose* as it declined; no clear cause), and 8 fails
+either way. Lost: baseline 8, 9, 11; fed young 2, 5, 8. Same count.
+
+**Held-out seeds 13-44 (the real test):**
+
+| | hunter lineage alive at day 110 | lost (avg day) |
+|---|---|---|
+| baseline | **15 / 32** | 17 (day 30) |
+| young graze | **14 / 32** | 18 (day 36) |
+
+Feeding the young changes *which* pools lose hunters (saves 13, 15, 21; loses 14, 17, 24, 36), not
+*how many*. Nine of the 17 baseline losses come before day 20: founders that fail before any of this
+matters, like seed 8.
+
+**Conclusion.** Hatchling starvation is *how* seeds 9 and 11 lose their hunters, but it isn't what
+decides whether a pool keeps them. That's mostly the first three weeks, and chance. Don't merge
+"let hunter babies graze" as a fix; it reshuffles the dice. And the family's 12 seeds were lucky
+dice: they keep hunter lineages on 9 of 12; fresh seeds manage fewer than half. If anyone wants
+hunters to persist more often, the place to look is the first 20 days.
