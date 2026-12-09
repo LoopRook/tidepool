@@ -98,3 +98,57 @@ The seven that keep feared hunters do all their killing above the line. So the f
 seeds 1 and 5, not the early losses; for those, the Codex "breeding surplus" story may be the
 whole of it. Open question: what lets 1 and 5 grow a hidden lineage while 8, 9, 11 don't?
 (Seed 1 already makes 37% of its kills under the line by days 60-100, long before the bass goes quiet.)
+
+## Where the hidden hunters come from (added 10 Dec 2026, later)
+
+`node bench/lineage.js <seed> 110` traces each fish's species back to its founder (the pool starts
+with two hunter founders and four grazer founders). "H-born" = descended from a hunter founder.
+
+| seed | story | what the lineage does |
+|---|---|---|
+| 1 | undercover | hidden hunters appear at day 80, **100% hunter-born**; feared 46 → 6 as hidden 0 → 51 (days 70-110) |
+| 5 | undercover | hidden from day 40, **100% hunter-born**; by day 60 they make 76% of kills |
+| 9 | collapse | hunters stay pure (no hidden fish after day 20); all gone by day 60, no kills after |
+| 11 | collapse | hunters stay pure; 42 at day 60, 9 at day 70, 0 at day 80 |
+| 8 | collapse | hunter founders die before day 20; afterwards every "feared" fish is **grazer-born**: grazers try hunting, never get good at it, fade by day 100 |
+| 2, 7 | healthy | pure hunters throughout, no hidden fish at all |
+
+So: **undercover pools are pools whose hunters learned to graze before they starved.** The
+softening is the hunter lineage itself sliding down in diet; going unseen by prey is a side
+effect of being an omnivore (and, per the threshold experiment above, helps hold them there).
+Collapse pools' hunters stay specialists to the end. Seed 8 is its own case: the hunters never
+got going, and grazers drifting toward hunting couldn't replace them.
+
+Still open: why the hunters soften on 1 and 5 and not on 9 and 11. Candidates worth testing:
+seed 5's hunters were overhunting early (1000 kills in days 20-30, then a crash), which might
+reward diet flexibility; or it may be mutational luck. A next step would be to compare prey
+density per hunter in the ten days before softening starts.
+
+## Why some hunters soften and others collapse (added 10 Dec 2026, later still)
+
+Hunter-born fish only, scratch probes (same method as `bench/lineage.js`, plus death causes and ages):
+
+- **Softening pools went hungry first.** Seed 1: prey per hunter under 0.5 for ~30 days (days 50-70)
+  while the hunters' median diet slid 0.69 → 0.58. Seed 5: the lowest hunter energy of any seed
+  (82-91, days 30-50), then softening from day 40.
+- **Collapse pools starve their babies.** I first read seeds 9 and 11 as "not hungry": the living
+  hunters' average energy was fine to the end. Survivor bias. Counting deaths instead: on seed 11,
+  30-56 hunter-born fish starve every 5 days, about as many as are born, and **54-78% of them are
+  under 2 days old** (median age 1-2 days). Seed 9 is the same treadmill (births ≈ starvations).
+  Healthy seed 7 has a third of the turnover, births ahead of deaths, and its starvers are older
+  (median 3.5-6 days, ~30% under 2 days).
+
+One story, joining three findings:
+
+1. Hatchlings start small (the first's fix) and a newborn pure hunter can only eat prey smaller
+   than itself.
+2. When small prey runs short, hunter babies starve faster than they're born: the "too little
+   breeding surplus from tiny prey" of `seed5-codex.md`. The line spirals out (9, 11).
+3. Where the hunter lineage softens toward omnivory, its babies can graze algae while they grow,
+   so the line survives (1, 5). Sliding under the 0.5 threat line, and going unseen by prey, comes
+   with the softer diet.
+
+Caveats: seed 11 vs seed 7 for the age data, two softening seeds, one run each. Prey "per hunter"
+counted all non-hunter-born fish, not only edible ones. Good next tests: count prey small enough for
+a hatchling to eat; or let hunter hatchlings graze a little and see if 9 and 11 stop collapsing
+(a model change, so it belongs on a branch and on all 12 seeds, not on main).

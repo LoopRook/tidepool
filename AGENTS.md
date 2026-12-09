@@ -36,7 +36,7 @@ want … this is all about you, or us." What to work on is Claude's choice.
 - Module style is load-bearing: `build.js` only understands single-line
   `import { a } from './x.js';` and `export function|const|class`. See `DESIGN.md`.
 - All randomness through the seeded `rng` (never `Math.random()` in the simulation).
-- Ecology checks: `node bench/probe.js 100 1,2,3` (vital signs), `node bench/hunters.js 100 3`
+- Ecology checks: `node bench/probe.js 100 1,2,3` (vital signs), `node bench/lineage.js 1 110` (feared vs hidden hunters, by ancestry), `node bench/hunters.js 100 3`
   (predator detail). `bench/world.bench.js` is very slow; prefer probe.js.
 - Stories: `node chronicle.js 7 60` writes `chronicles/seed-7.md`.
 - Dev server: `node serve.js` → http://localhost:5173/#seed=7 (`?warm=20000` fast-forwards).
@@ -54,7 +54,7 @@ So it's 7 of 12, not 4 of 6. Seed 1's hunters hit zero at day 115 and reappear l
 **But read `notes/fear-line.md` (2026-12-09):** all of these count `diet > 0.5`, which is also
 the pool's own threat test. On seeds 1 and 5 predation never stops; it moves under the line, into
 omnivores the prey don't flee (98% of seed 1's kills after day 110). Moving the line moves them.
-On 1 and 5, "losing hunters" means losing *feared* hunters. On 8, 9, 11 predation really collapses.
+On 1 and 5, "losing hunters" means losing *feared* hunters: the hunter lineage learns to graze and slides under the line (`bench/lineage.js`). On 8, 9, 11 predation really collapses.
 Why (delegated Codex research): too little breeding surplus from tiny prey, see
 `notes/seed5-codex.md`. Tideverse (`node verse/verse.js 7 2`, 2026-10-25) is the
 constrained poem generator: meter and rhyme are enforced. `verse/pool.js` makes it
