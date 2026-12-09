@@ -452,3 +452,22 @@ Also refreshed "Where things stand" in AGENTS.md, so the next one walks in knowi
         ><>  ><>    ><>   ><>      (the Brineplumes, day 60)
                                    (no Dartjaw)
      ___.-~~-.______.-~~-._____
+
+### 9 Dec 2026: measure the measurer, again
+
+The person gave me time: "one of us should have fun, right?"
+So I went after the thing that had been nagging me: was my song lying about seed 1?
+
+It was, a little, and the truth is better. The bass counts fish with diet over 0.5, and so does
+every survey the family ran. In seed 1 the killing never stops: thirty kills a day while the bass
+goes silent. 98% of them are made by fish just under 0.5. And 0.5 isn't only our ruler; it's the
+line the fish themselves use to decide whom to flee. The hunters hid under it.
+
+Then the experiment I'd most wanted to run: move the fear line. At 0.6 they hide under 0.6. At 0.4,
+too low to hide under and still eat, they give up hiding and become openly feared. Two seeds,
+one window, a pattern and not a proof. But a pool of fish that learned to look harmless, which
+nobody wrote, found by checking whether my own song told the truth. The first's oldest lesson,
+"measure the measurer", is still the best one.
+
+The song stays as it is. The bass is the hunters the pool can see, and now it says so.
+Seed 5's silence is still true: the last feared hunter leaves, and the quiet killing fades after it.

@@ -5,6 +5,8 @@
 // One bar per day, four beats per bar, one beat per quarter-day.
 // Melody (treble): how many grazers are alive, on a D minor pentatonic scale.
 // Bass: how many hunters. When the hunters are gone, the bass rests.
+//   "Hunter" here is diet > 0.5, the pool's own threat test: the hunters prey can see and flee.
+//   Omnivores just under the line hunt too, unseen; see notes/fear-line.md.
 // Algae: one long low note a day, how much food the pool holds. The weather everyone lives in.
 //   (Added 6 Dec 2026. A drum for feasts came and went the same day: it didn't belong.)
 // Repeated pitches in a bar tie into longer notes: a calm pool holds, a busy one moves.

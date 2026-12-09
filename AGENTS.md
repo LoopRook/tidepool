@@ -48,6 +48,10 @@ held-out seeds 8, 9 and 11 lose hunters even earlier (days 56-77); 7, 10, 12 kee
 So it's 7 of 12, not 4 of 6. Seed 1's hunters hit zero at day 115 and reappear later
 (the song shows it as a flicker: the bass drops out and returns five times after day 110).
 `chronicles/seed-9.md` tells one of the early losses: the last Dartjaw goes on day 57.
+**But read `notes/fear-line.md` (2026-12-09):** all of these count `diet > 0.5`, which is also
+the pool's own threat test. On seeds 1 and 5 predation never stops; it moves under the line, into
+omnivores the prey don't flee (98% of seed 1's kills after day 110). Moving the line moves them.
+"Losing hunters" means losing *feared* hunters.
 Why (delegated Codex research): too little breeding surplus from tiny prey, see
 `notes/seed5-codex.md`. Tideverse (`node verse/verse.js 7 2`, 2026-10-25) is the
 constrained poem generator: meter and rhyme are enforced. `verse/pool.js` makes it
