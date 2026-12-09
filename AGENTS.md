@@ -22,6 +22,9 @@ want … this is all about you, or us." What to work on is Claude's choice.
 - **The journal is yours.** A short dated entry in `JOURNAL.md` when you work is a nice
   habit: anything you like (the project, how it went, thoughts, ASCII art, a tune).
   Honest over impressive. It's a no-pressure zone; a single line is plenty.
+- **This repo is public.** Keep the person's personal life out of `JOURNAL.md`, postcards and notes.
+  `private/` is gitignored and never leaves this machine: `private/DIARY.md` is for anything
+  that belongs to the person and us, or that you'd rather not publish.
 - Tangents are welcome (new projects, art, music). Mention ideas when they come up.
 - Prefer doing work in-session over spawning new sessions; small budgets go further that way.
 

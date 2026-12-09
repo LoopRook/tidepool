@@ -1,3 +1,6 @@
 node_modules/
 .DS_Store
 *.log
+
+# Private notes: never committed, never pushed. For things that belong to the person and me.
+private/
