@@ -5,50 +5,68 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tidesong: listen</title>
 <style>
-  :root { --bg: #03141a; --ink: #dcefea; --ink-2: #9dbdb8; --ink-3: #6c8f8b; --sun: #ffd59a; --glass: #8fe3cf; --line: rgba(160,230,220,.12); }
+  :root { --bg: #03141a; --ink: #dcefea; --ink-2: #9dbdb8; --ink-3: #7fa19c; --sun: #ffd59a; --glass: #8fe3cf; --weed: #8cc88c; --line: rgba(160,230,220,.14); }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 0%, #0a2d36, var(--bg) 70%); color: var(--ink);
          font: 15px/1.5 Georgia, 'Iowan Old Style', serif; display: flex; justify-content: center; }
-  main { width: min(920px, 100%); padding: 32px 20px 48px; }
-  h1 { font-weight: normal; letter-spacing: .02em; margin: 0 0 4px; }
-  .sub { color: var(--ink-3); margin: 0 0 24px; font-style: italic; }
+  main { width: min(920px, 100%); padding: 28px 20px 48px; }
+  h1 { font-weight: normal; letter-spacing: .02em; margin: 0 0 2px; }
+  .sub { color: var(--ink-2); margin: 0 0 18px; font-style: italic; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
-  select, button { background: rgba(14,44,52,.7); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
-  button:hover, select:hover { border-color: var(--glass); }
-  button.play { color: var(--sun); border-color: rgba(255,213,154,.35); min-width: 96px; }
+  button { background: rgba(14,44,52,.7); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+  button:hover { border-color: var(--glass); }
+  button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--glass); outline-offset: 2px; }
   input { width: 84px; background: rgba(14,44,52,.7); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font: inherit; }
   .any { color: var(--ink-2); }
-  canvas { width: 100%; height: 280px; display: block; border: 1px solid var(--line); border-radius: 12px; background: rgba(3,20,26,.6); }
-  #day { font-size: 28px; color: var(--sun); min-height: 42px; margin-top: 14px; }
-  #said { color: var(--glass); min-height: 24px; font-style: italic; }
-  #verse { margin-top: 18px; min-height: 7.5em; padding: 14px 18px; border-left: 2px solid rgba(255,213,154,.35);
-           color: var(--ink-2); font-style: italic; white-space: pre-line; line-height: 1.6; transition: opacity .8s; }
-  #verse .when { display: block; font-style: normal; font-size: 12px; color: var(--ink-3); letter-spacing: .06em; margin-bottom: 4px; }
-  details { margin-top: 14px; color: var(--ink-2); }
-  .now { display: flex; gap: 18px; align-items: center; padding: 16px 18px; margin-bottom: 12px;
+  .meta { color: var(--ink-3); font-size: 13px; }
+  a { color: var(--glass); }
+
+  .now { display: flex; gap: 18px; align-items: center; padding: 14px 16px; margin-bottom: 12px;
          border: 1px solid var(--line); border-radius: 12px; background: rgba(14,44,52,.45); }
-  .now .play { font-size: 18px; padding: 12px 20px; min-width: 120px; }
+  .now .play { font-size: 18px; padding: 12px 20px; min-width: 120px; color: var(--sun); border-color: rgba(255,213,154,.35); }
   .now .play:disabled { opacity: .45; cursor: progress; }
   .now .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
-  .now-title { font-size: 20px; color: var(--ink); }
-  .update { margin: -4px 0 12px; padding: 10px 16px; border-radius: 10px; color: var(--sun);
+  .now-title { font-size: 20px; }
+  .update { margin: 0 0 12px; padding: 10px 16px; border-radius: 10px; color: var(--sun);
             background: rgba(255,213,154,.07); border: 1px solid rgba(255,213,154,.25); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-  .update[hidden] { display: none; }
-  .choose { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--line); }
+
+  /* The stage: the pool itself, living through the days as they are sung. */
+  .stage { position: relative; border: 1px solid var(--line); border-radius: 12px 12px 0 0; overflow: hidden; background: #020d12; }
+  #pool { display: block; width: 100%; aspect-ratio: 16 / 10; }
+  .over { position: absolute; left: 0; right: 0; padding: 14px 20px; pointer-events: none; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+  .top { top: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; background: linear-gradient(rgba(2,13,18,.7), transparent); min-height: 70px; }
+  #day { font-size: 26px; color: var(--sun); white-space: nowrap; }
+  #said { color: var(--glass); font-style: italic; text-align: right; }
+  #verse { bottom: 0; padding: 48px 20px 16px; text-align: center; font-size: 17px; font-style: italic; white-space: pre-line; line-height: 1.5;
+           background: linear-gradient(transparent, rgba(2,13,18,.82) 55%); opacity: 0; transition: opacity 1s; }
+  #verse.on { opacity: 1; }
+  .score { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 12px 12px; background: rgba(3,20,26,.6); padding: 10px 0 0; }
+  .score.alone { border-top: 1px solid var(--line); border-radius: 12px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0 20px; font-size: 13px; color: var(--ink-2); }
+  .legend b { font-weight: normal; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 7px; vertical-align: middle; }
+  #roll { width: 100%; height: 150px; display: block; }
+
+  .choose { margin-top: 28px; }
   .choose h2 { font-weight: normal; font-size: 17px; margin: 0 0 12px; color: var(--ink-2); }
   .chip span { color: var(--ink-3); font-style: italic; margin-left: 4px; }
   .chip.on { border-color: var(--sun); color: var(--sun); }
-  textarea { width: 100%; height: 140px; background: rgba(3,20,26,.8); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 10px; }
-  .meta { color: var(--ink-3); font-size: 13px; }
-  a { color: var(--glass); }
+  details { margin-top: 14px; color: var(--ink-2); }
+  textarea { width: 100%; height: 140px; margin-top: 8px; background: rgba(3,20,26,.8); color: var(--ink-2); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, Consolas, monospace; padding: 10px; }
+  @media (max-width: 600px) {
+    .now .play { min-width: 96px; padding: 12px; }
+    .top { padding: 8px 12px; } #day { font-size: 20px; }
+    #verse { position: static; background: none; padding: 10px 12px; font-size: 15px; min-height: 8em; }
+  }
+  @media (prefers-reduced-motion: reduce) { #verse { transition: none; } }
 </style>
 </head>
 <body>
 <main>
   <h1>Tidesong</h1>
-  <p class="sub">A tide pool's history, played back. One bar is one day. The melody is how many grazers are alive,
-    the bass is how many hunters the others fear, and it falls silent when they are gone. Underneath, a slow swell follows
-    the algae, the food everyone lives on.</p>
+  <p class="sub">A tide pool's history, sung while it happens. Every note is a count of something alive.</p>
+
   <section class="now" aria-live="polite">
     <button id="play" class="play" disabled>▶ Play</button>
     <div class="now-text">
@@ -61,10 +79,20 @@
     <span id="updateText"></span>
     <button id="doUpdate">Update the song</button>
   </div>
-  <canvas id="roll" width="1760" height="560"></canvas>
-  <div id="day"></div>
-  <div id="said"></div>
-  <div id="verse"></div>
+
+  <div class="stage" id="stage">
+    <canvas id="pool" aria-label="The pool this song came from, living through the same days"></canvas>
+    <div class="over top"><div id="day"></div><div id="said"></div></div>
+    <div class="over" id="verse"></div>
+  </div>
+  <div class="score" id="score">
+    <div class="legend">
+      <span><i style="background: var(--sun)"></i>melody: grazers <b id="nG"></b></span>
+      <span><i style="background: var(--glass)"></i>bass: feared hunters <b id="nH"></b></span>
+      <span><i style="background: var(--weed)"></i>swell: algae <b id="nA"></b></span>
+    </div>
+    <canvas id="roll" aria-label="The score: one column per day"></canvas>
+  </div>
 
   <section class="choose">
     <h2>Other songs</h2>
@@ -82,7 +110,7 @@
     <p class="meta">Or press <b>Song</b> on <a href="../">the pool</a> to hear the pool you're watching, up to today.</p>
     <details>
       <summary>Paste a song (output of <code>node song/song.js &lt;seed&gt; &lt;days&gt;</code>)</summary>
-      <textarea id="paste" spellcheck="false"></textarea>
+      <textarea id="paste" spellcheck="false" aria-label="Song in ABC notation"></textarea>
       <div class="row"><button id="usePaste">Load it</button></div>
     </details>
   </section>
@@ -91,24 +119,28 @@
 <script type="module">
 import { parseAbc } from '../song/abc.js';
 import { makeListener, compose } from '../song/tidesong.js';
+import { makePlayer, TAIL } from '../song/player.js';
+import { createWorld, step, DAY } from '../src/world.js';
+import { createRenderer } from '../src/render.js';
 
 const $ = (id) => document.getElementById(id);
-const canvas = $('roll'), g = canvas.getContext('2d');
-let song = null, ctx = null, startAt = 0, playing = false, voicesOut = [], raf = 0, lastBar = -1;
+const roll = $('roll'), g = roll.getContext('2d');
+const renderer = createRenderer($('pool'));
+let song = null, player = null, raf = 0, lastBar = -1, shownVerse = null;
 
 // What's loaded, in words: { kind: 'recorded' | 'pool' | 'composed' | 'pasted', title, seed, days }.
 let current = null;
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const barCount = () => song.parts[0]?.bars ?? 0;
 
 function describe() {
-  const len = Math.max(...song.parts.map((p) => p.duration));
-  const days = song.parts[0]?.bars ?? 0;
+  const days = barCount(), len = clock(player.duration);
   $('nowTitle').textContent = current.title;
   $('nowSub').textContent = {
-    recorded: `Recorded · ${days} days · ${clock(len)}`,
-    pool: `Days 1–${days}, as far as your pool had got · ${clock(len)}`,
-    composed: `Days 1–${days} · composed just now · ${clock(len)}`,
-    pasted: `Pasted · ${days} days · ${clock(len)}`,
+    recorded: `Recorded · ${days} days · ${len}`,
+    pool: `Days 1–${days}, as far as your pool had got · ${len}`,
+    composed: `Days 1–${days} · composed just now · ${len}`,
+    pasted: `Pasted · ${days} days · ${len}`,
   }[current.kind];
   for (const c of document.querySelectorAll('.chip')) c.classList.toggle('on', current.kind === 'recorded' && c.dataset.title === current.title);
   $('play').disabled = false;
@@ -116,168 +148,157 @@ function describe() {
 }
 
 async function load(file, title) {
-  composing++; // cancel any song still being composed
+  const job = ++composing; // cancels any song still being composed or fetched
   stop();
+  $('play').disabled = true;
   try {
-    const text = await (await fetch(file)).text();
+    const res = await fetch(file);
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+    if (job !== composing) return;
     current = { kind: 'recorded', title };
     setSong(text);
   } catch {
+    if (job !== composing) return;
     $('nowTitle').textContent = 'Could not load the song';
     $('nowSub').textContent = 'Open this page through a server (node serve.js) or the live site.';
   }
 }
 
-let shownVerse = null;
-function showVerse(v) {
-  const el = $('verse');
-  el.textContent = '';
-  if (!v) { el.style.opacity = 0.35; el.textContent = (song?.verses?.length) ? 'The words come every ten days.' : ''; return; }
-  const when = document.createElement('span');
-  when.className = 'when';
-  when.textContent = `IN VERSE · DAY ${v.day}`;
-  el.append(when, v.lines.join('\n'));
-  el.style.opacity = 1;
-}
-
 function setSong(text) {
   stop();
+  player?.close();
   song = parseAbc(text);
+  player = makePlayer(song);
   $('paste').value = text;
+  rewind();
+  drawScore();
+  draw(0, false);
   describe();
+}
+
+// ---- The pool on stage. A song names its seed, and a seed always lives the same life, so the
+// page replays that pool and keeps it on the day being sung. One bar is one day.
+let world = null, fresh = false;
+function rewind() {
+  const m = /seed (\d+)/.exec(song.title);
+  world = m ? createWorld({ seed: Number(m[1]) }) : null;
+  fresh = true;
+  $('stage').hidden = !world;
+  $('score').classList.toggle('alone', !world);
   $('day').textContent = ''; $('said').textContent = '';
-  shownVerse = null; showVerse(null);
-  draw(0);
+  lastBar = -1;
+  showVerse(null);
+}
+function follow(t, budget) {
+  if (!world) return;
+  const target = Math.floor(Math.min(t / player.duration, 1) * barCount() * DAY);
+  const end = performance.now() + budget;
+  while (world.tick < target && performance.now() < end) step(world);
+}
+function count() {
+  if (!world) return;
+  let hunters = 0;
+  for (const c of world.creatures) if (c.pheno.diet > 0.5) hunters++;
+  $('nG').textContent = world.creatures.length - hunters;
+  $('nH').textContent = hunters;
+  $('nA').textContent = world.food.length;
 }
 
-// A plucked string: triangle body, a quiet octave shimmer, fast attack, long fall.
-function pluck(out, midi, at, len, loud, bright) {
-  const f = 440 * 2 ** ((midi - 69) / 12);
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0, at);
-  env.gain.linearRampToValueAtTime(loud, at + 0.01);
-  env.gain.exponentialRampToValueAtTime(loud * 0.35, at + Math.min(len, 0.6));
-  env.gain.exponentialRampToValueAtTime(0.0001, at + len + 1.2);
-  env.connect(out);
-  for (const [type, mult, amt] of [['triangle', 1, 1], ['sine', 2, bright]]) {
-    const o = ctx.createOscillator(), a = ctx.createGain();
-    o.type = type; o.frequency.value = f * mult; a.gain.value = amt;
-    o.connect(a).connect(env);
-    o.start(at); o.stop(at + len + 1.3);
-    voicesOut.push(o);
-  }
+function showVerse(v) {
+  shownVerse = v;
+  if (v) $('verse').textContent = v.lines.join('\n');
+  $('verse').classList.toggle('on', !!v);
 }
-
-// The algae: a slow swell of two slightly detuned sines, under everything.
-function swell(out, midi, at, len) {
-  const f = 440 * 2 ** ((midi - 69) / 12);
-  const env = ctx.createGain();
-  env.gain.setValueAtTime(0, at);
-  env.gain.linearRampToValueAtTime(0.06, at + len * 0.5);
-  env.gain.linearRampToValueAtTime(0, at + len * 1.15);
-  env.connect(out);
-  for (const d of [-3, 3]) {
-    const o = ctx.createOscillator();
-    o.frequency.value = f; o.detune.value = d;
-    o.connect(env); o.start(at); o.stop(at + len * 1.2);
-    voicesOut.push(o);
-  }
-}
-
-function voice(p, i) {
-  const kind = p.name ?? ['grazers', 'hunters', 'algae'][i];
-  if (kind === 'algae') return (out, n) => swell(out, n.midi, startAt + n.t, n.len);
-  const melody = kind === 'grazers';
-  return (out, n) => pluck(out, n.midi, startAt + n.t, n.len, melody ? 0.22 : 0.3, melody ? 0.12 : 0.04);
-}
-
-const COLORS = { grazers: '255,213,154', hunters: '143,227,207', algae: '120,170,120' };
 
 function play() {
   if (!song) return;
-  ctx = ctx || new AudioContext();
-  ctx.resume();
-  const master = ctx.createGain(); master.gain.value = 0.5;
-  // a little water: a soft echo, filtered so it sinks
-  const echo = ctx.createDelay(2); echo.delayTime.value = 0.42;
-  const fb = ctx.createGain(); fb.gain.value = 0.32;
-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
-  master.connect(ctx.destination);
-  master.connect(echo); echo.connect(lp).connect(fb).connect(echo); lp.connect(ctx.destination);
-  voicesOut = [master];
-  startAt = ctx.currentTime + 0.15;
-  song.parts.forEach((p, i) => {
-    const sound = voice(p, i);
-    for (const n of p.notes) if (n.midi !== null) sound(master, n);
-  });
-  playing = true; lastBar = -1;
+  if (!fresh) rewind();
+  fresh = false;
+  player.play();
   $('play').textContent = '■ Stop';
-  tick();
+  raf = requestAnimationFrame(tick);
 }
-
 function stop() {
-  playing = false;
+  player?.stop();
   cancelAnimationFrame(raf);
-  for (const v of voicesOut) { try { v.stop ? v.stop() : v.disconnect(); } catch {} }
-  voicesOut = [];
   $('play').textContent = '▶ Play';
 }
 
 function tick() {
-  if (!playing) return;
-  const t = ctx.currentTime - startAt;
-  const len = Math.max(...song.parts.map((p) => p.duration));
-  if (t > len + 2) { stop(); return; }
-  draw(Math.max(0, t));
-  const melody = song.parts[0].notes;
-  const now = melody.filter((n) => n.t <= t).pop();
-  if (now && now.bar !== lastBar) {
-    lastBar = now.bar;
-    $('day').textContent = `Day ${now.bar + 1}`;
-    const said = melody.filter((n) => n.bar === now.bar && n.label).map((n) => n.label)[0];
+  if (!player.playing) return;
+  const t = player.time;
+  if (t > player.duration + TAIL) { stop(); return; }
+  follow(t, 10);
+  const bar = Math.min(barCount() - 1, Math.floor(t / player.duration * barCount()));
+  if (bar !== lastBar) {
+    lastBar = bar;
+    $('day').textContent = `Day ${bar + 1}`;
+    const said = song.parts[0].notes.find((n) => n.bar === bar && n.label)?.label;
     $('said').textContent = !said ? '' : said.split(' ').map((w) => (w[0] === '+' ? 'arrives: ' : 'gone: ') + w.slice(1)).join(' · ');
-    // The pool's own words (the second's Tideverse): the latest stanza written by this day.
-    const v = (song.verses ?? []).filter((x) => x.day <= now.bar + 1).pop() ?? null;
-    if (v !== shownVerse) { shownVerse = v; showVerse(v); }
+    // The pool's own words (the second's Tideverse), like subtitles: each stanza stays six days.
+    const v = (song.verses ?? []).filter((x) => x.day <= bar + 1 && bar + 1 < x.day + 6).pop() ?? null;
+    if (v !== shownVerse) showVerse(v);
   }
+  draw(t, true);
   raf = requestAnimationFrame(tick);
 }
+// A hidden tab gets no animation frames but keeps singing; let the pool keep up quietly.
+setInterval(() => { if (document.hidden && player?.playing) follow(player.time, 200); }, 500);
 
-// Piano roll: grazers in sunlight, hunters in sea glass, the algae a thin green drift,
-// the playhead a thin current.
-function draw(t) {
-  const W = canvas.width, H = canvas.height;
-  g.clearRect(0, 0, W, H);
-  if (!song) return;
-  const len = Math.max(...song.parts.map((p) => p.duration)) || 1;
-  const all = song.parts.flatMap((p) => p.notes).filter((n) => n.midi !== null).map((n) => n.midi);
-  const lo = Math.min(...all) - 2, hi = Math.max(...all) + 2;
-  const x = (s) => 20 + (s / len) * (W - 40), y = (m) => H - 20 - ((m - lo) / (hi - lo)) * (H - 40);
-  g.strokeStyle = 'rgba(160,230,220,.06)'; g.lineWidth = 1;
-  const bars = song.parts[0]?.bars || 0;
-  for (let b = 0; b <= bars; b += 10) { const bx = x((b / bars) * len); g.beginPath(); g.moveTo(bx, 10); g.lineTo(bx, H - 10); g.stroke(); }
-  song.parts.forEach((p, i) => {
-    const kind = p.name ?? ['grazers', 'hunters', 'algae'][i];
-    const rgb = COLORS[kind] ?? COLORS.grazers;
-    for (const n of p.notes) {
-      if (n.midi === null) continue;
-      const heard = n.t <= t;
-      g.fillStyle = `rgba(${rgb},${heard ? 1 : 0.27})`;
-      const x0 = x(n.t), w = Math.max(2, x(n.t + n.len) - x0 - 1);
-      if (kind === 'algae') { g.globalAlpha = 0.55; g.fillRect(x0, y(n.midi) - 1, w, 2); g.globalAlpha = 1; } // a thin drift
-      else g.fillRect(x0, y(n.midi) - 3, w, 6);
-    }
-    for (const n of p.notes) if (n.label) {
-      g.fillStyle = 'rgba(220,239,234,.35)';
-      g.fillRect(x(n.t), 8, 1, 10);
-    }
-  });
-  if (t > 0) { g.fillStyle = 'rgba(220,239,234,.6)'; g.fillRect(x(t), 0, 2, H); }
+// ---- The score: grazers in sunlight, hunters in sea glass, the algae a thin green drift.
+// Drawn once, dim and lit; each frame only copies the two halves either side of the playhead.
+const COLORS = { grazers: '255,213,154', hunters: '143,227,207', algae: '140,200,140' };
+let dim = null, lit = null;
+const PAD = 20;
+function drawScore() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const W = roll.width = Math.max(1, Math.round(roll.clientWidth * dpr)), H = roll.height = Math.max(1, Math.round(roll.clientHeight * dpr));
+  const pitches = song.parts.flatMap((p) => p.notes).filter((n) => n.midi !== null).map((n) => n.midi);
+  const lo = Math.min(...pitches) - 2, hi = Math.max(...pitches) + 2, len = player.duration || 1, bars = barCount();
+  const x = (s) => (PAD * dpr) + (s / len) * (W - 2 * PAD * dpr), y = (m) => H - 10 * dpr - ((m - lo) / (hi - lo)) * (H - 24 * dpr);
+  const paint = (alpha) => {
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const k = c.getContext('2d');
+    k.fillStyle = 'rgba(160,230,220,.10)';
+    for (let b = 0; b <= bars; b += 10) k.fillRect(x((b / bars) * len), 0, 1, H);
+    song.parts.forEach((p, i) => {
+      const kind = p.name ?? ['grazers', 'hunters', 'algae'][i];
+      const tall = (kind === 'algae' ? 1.5 : 4) * dpr;
+      k.fillStyle = `rgba(${COLORS[kind] ?? COLORS.grazers},${alpha})`;
+      for (const n of p.notes) if (n.midi !== null) k.fillRect(x(n.t), y(n.midi) - tall / 2, Math.max(1.5, x(n.t + n.len) - x(n.t) - 1), tall);
+    });
+    return c;
+  };
+  dim = paint(0.5); lit = paint(1);
 }
+let lastCount = 0;
+function draw(t, running) {
+  if (!song) return;
+  if (world) renderer.draw(world, renderer.fitView(world), null);
+  const now = performance.now();
+  if (!running || now - lastCount > 200) { count(); lastCount = now; }
+  const W = roll.width, H = roll.height, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  g.clearRect(0, 0, W, H);
+  g.drawImage(dim, 0, 0);
+  if (!running) return;
+  const at = Math.round(PAD * dpr + Math.min(1, t / player.duration) * (W - 2 * PAD * dpr));
+  g.clearRect(0, 0, at, H);
+  g.drawImage(lit, 0, 0, at, H, 0, 0, at, H);
+  g.fillStyle = 'rgba(220,239,234,.8)';
+  g.fillRect(at, 0, Math.max(1, dpr), H);
+}
+window.addEventListener('resize', () => { if (song) { drawScore(); draw(player.time, player.playing); } });
 
-$('play').onclick = () => (playing ? stop() : play());
+$('play').onclick = () => (player.playing ? stop() : play());
 for (const c of document.querySelectorAll('.chip')) c.onclick = () => { history.replaceState(null, '', location.pathname); load(c.dataset.file, c.dataset.title); };
-$('usePaste').onclick = () => { composing++; current = { kind: 'pasted', title: 'A pasted song' }; setSong($('paste').value); };
+$('usePaste').onclick = () => {
+  if (!parseAbc($('paste').value).parts[0]?.notes.length) { $('nowSub').textContent = "That doesn't look like a Tidesong, so nothing was loaded."; return; }
+  composing++;
+  current = { kind: 'pasted', title: 'A pasted song' };
+  setSong($('paste').value);
+};
 
 // Compose a pool's song right here: run that seed's pool a day per frame and write it down.
 // It's the same pool the live page shows for that seed, so "Song" there opens its song here.

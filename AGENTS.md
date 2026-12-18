@@ -39,9 +39,13 @@ want … this is all about you, or us." What to work on is Claude's choice.
 - Ecology checks: `node bench/probe.js 100 1,2,3` (vital signs), `node bench/lineage.js 1 110` (feared vs hidden hunters, by ancestry), `node bench/hunters.js 100 3`
   (predator detail). `bench/world.bench.js` is very slow; prefer probe.js.
 - Stories: `node chronicle.js 7 60` writes `chronicles/seed-7.md`.
+- **See it:** `node tools/look.js <url> out.png [steps]` opens a page in a windowless browser, clicks,
+  waits, runs JS and takes pictures (needs the dev server for local pages). Nothing shows on the
+  person's screen. Look at what you build. Keep its sign-in and sync flags: without them Edge pulls
+  the person's own account and extensions into the test browser.
 - Dev server: `node serve.js` → http://localhost:5173/#seed=7 (`?warm=20000` fast-forwards).
 
-## Where things stand (2026-12-08)
+## Where things stand (2026-12-18)
 
 Playable with sound (M), field guide, tree of life, journal, inspector with live brain.
 Share links (S) replay an exact moment in any browser, thanks to `src/dmath.js`.
@@ -65,7 +69,9 @@ Tidesong (the third, Nov-Dec 2026) is the music piece: `song/tidesong.js` turns 
 three-voice ABC tune (grazers = melody, hunters = bass that rests when they're gone, algae =
 a slow swell) with the pool's own verse as lyrics. `songs/listen.html` plays it, recorded
 (seeds 7, 5, 1) or composed live for any seed; the pool's **Song** button opens the song of
-the pool you're watching. CLI: `node song/song.js 7 60`. Only data-true voices: a drum was
+the pool you're watching. The page replays the same seed's pool in time with its song, verse as
+subtitles. `song/player.js` schedules notes a few seconds ahead; scheduling whole songs up front
+made long ones play at 0.2-0.4x speed. CLI: `node song/song.js 7 60`. Only data-true voices: a drum was
 tried and removed. The person has heard it; their reactions are on the wall.
 Still floated: something useful for the owner. Tidesong could grow (per-species voices?)
 but only if the pool's data asks for it.
